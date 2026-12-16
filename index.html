@@ -16,8 +16,8 @@
     <!-- Lucide Icons (Lightweight & Crisp) -->
     <script src="https://unpkg.com/lucide@latest"></script>
     
-    <!-- QRCode.js for Electronic Signature Verification -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Crisp High-Readability QR Code Generator (Sparse, Large Modules for Instant Scanning) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
     <!-- Tailwind Configuration -->
     <script>
@@ -80,9 +80,9 @@
                 position: absolute;
                 left: 0;
                 top: 0;
-                width: 100%;
-                margin: 0;
-                padding: 20mm;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
                 box-shadow: none !important;
                 background: white !important;
                 color: black !important;
@@ -581,64 +581,185 @@
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        <!-- Form Builder (5 Cols) -->
+                        <!-- Form Builder & Layout Customizer (5 Cols) -->
                         <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Template Surat</label>
-                                <select id="tpl-type" onchange="applyLetterTemplate()" class="w-full text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-jsit-500">
-                                    <option value="undangan">1. Surat Undangan Rapat / Muswil</option>
-                                    <option value="tugas">2. Surat Tugas Pembinaan / Kunjungan SIT</option>
-                                    <option value="rekomendasi">3. Surat Rekomendasi Akreditasi / Kegiatan</option>
-                                    <option value="edaran">4. Surat Edaran Program JSIT Lampung</option>
-                                </select>
+                            
+                            <!-- Sub-Tab Switcher: Konten vs Tata Letak & Template Baku -->
+                            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                                <button type="button" id="btn-editor-konten" onclick="switchEditorSubTab('konten')" class="py-2 px-3 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-jsit-700 dark:text-jsit-400 shadow-xs transition-all">
+                                    1. Isi & Variabel Surat
+                                </button>
+                                <button type="button" id="btn-editor-layout" onclick="switchEditorSubTab('layout')" class="py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">
+                                    2. Ukuran, Margin & Template
+                                </button>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-3">
+                            <!-- PANEL A: ISI & VARIABEL SURAT -->
+                            <div id="editor-panel-konten" class="space-y-3.5">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor Surat Otomatis</label>
-                                    <input type="text" id="tpl-nomor" oninput="updateLiveLetter()" class="w-full text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Pilih Template Baku</label>
+                                        <button type="button" onclick="saveCurrentAsCustomTemplate()" class="text-[11px] font-bold text-jsit-600 hover:underline">+ Simpan Jadi Template</button>
+                                    </div>
+                                    <select id="tpl-type" onchange="applyLetterTemplate()" class="w-full text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-jsit-500">
+                                        <option value="undangan">1. Surat Undangan Rapat / Muswil</option>
+                                        <option value="tugas">2. Surat Tugas Pembinaan / Kunjungan SIT</option>
+                                        <option value="rekomendasi">3. Surat Rekomendasi Akreditasi / Kegiatan</option>
+                                        <option value="edaran">4. Surat Edaran Program JSIT Lampung</option>
+                                    </select>
                                 </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor Surat Otomatis</label>
+                                        <input type="text" id="tpl-nomor" oninput="updateLiveLetter()" class="w-full text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Lampiran</label>
+                                        <input type="text" id="tpl-lampiran" value="1 (Satu) Berkas" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                    </div>
+                                </div>
+
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Lampiran</label>
-                                    <input type="text" id="tpl-lampiran" value="1 (Satu) Berkas" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Perihal Surat</label>
+                                    <input type="text" id="tpl-perihal" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
                                 </div>
-                            </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Perihal Surat</label>
-                                <input type="text" id="tpl-perihal" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kepada Yth. (Tujuan)</label>
-                                <input type="text" id="tpl-tujuan" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Hari / Tanggal Acara</label>
-                                    <input type="text" id="tpl-waktu-hari" value="Sabtu, 20 Desember 2026" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kepada Yth. (Tujuan)</label>
+                                    <input type="text" id="tpl-tujuan" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
                                 </div>
+
+                                <div class="flex items-center justify-between pt-1">
+                                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Sertakan Blok Waktu & Tempat Acara</span>
+                                    <input type="checkbox" id="tpl-show-detail" checked onchange="updateLiveLetter()" class="w-4 h-4 accent-jsit-600 rounded">
+                                </div>
+
+                                <div id="tpl-detail-inputs" class="space-y-3">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Hari / Tanggal Acara</label>
+                                            <input type="text" id="tpl-waktu-hari" value="Sabtu, 20 Desember 2026" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Pukul</label>
+                                            <input type="text" id="tpl-waktu-jam" value="08.30 WIB s.d. Selesai" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tempat / Media</label>
+                                        <input type="text" id="tpl-tempat" value="Aula SDIT Permata Bunda, Bandar Lampung" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                    </div>
+                                </div>
+
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Pukul</label>
-                                    <input type="text" id="tpl-waktu-jam" value="08.30 WIB s.d. Selesai" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Isi Paragraf Surat</label>
+                                    <textarea id="tpl-isi" rows="4" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 leading-relaxed"></textarea>
+                                </div>
+
+                                <!-- QR TTE Live Toggle on Paper -->
+                                <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs font-bold text-jsit-800 dark:text-jsit-300">Tampilkan QR Code TTE di Surat</p>
+                                        <p class="text-[11px] text-slate-500">QR Code langsung tersemat & siap di-scan</p>
+                                    </div>
+                                    <input type="checkbox" id="tpl-embed-qr" checked onchange="updateLiveLetter()" class="w-4 h-4 accent-jsit-600 rounded">
                                 </div>
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tempat / Media</label>
-                                <input type="text" id="tpl-tempat" value="Aula SDIT Permata Bunda, Bandar Lampung" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
-                            </div>
+                            <!-- PANEL B: PENGATURAN TATA LETAK, UKURAN & TEMPLATE BAKU -->
+                            <div id="editor-panel-layout" class="hidden space-y-4">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ukuran Kertas</label>
+                                        <select id="cfg-paper-size" onchange="applyPaperLayout()" class="w-full text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                            <option value="A4">A4 (210 x 297 mm)</option>
+                                            <option value="F4">F4 / Folio (215 x 330 mm)</option>
+                                            <option value="Letter">Letter (216 x 279 mm)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Jenis Huruf (Font)</label>
+                                        <select id="cfg-font-family" onchange="applyPaperLayout()" class="w-full text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                            <option value="'Times New Roman', Times, serif">Times New Roman (Resmi)</option>
+                                            <option value="Georgia, serif">Georgia (Klasik)</option>
+                                            <option value="Arial, Helvetica, sans-serif">Arial / Sans-Serif</option>
+                                        </select>
+                                    </div>
+                                </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Isi Tambahan / Keterangan</label>
-                                <textarea id="tpl-isi" rows="4" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 leading-relaxed"></textarea>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ukuran Huruf (<span id="lbl-font-size">12</span> pt)</label>
+                                        <input type="range" id="cfg-font-size" min="10" max="15" step="0.5" value="12" oninput="applyPaperLayout()" class="w-full accent-jsit-600">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Spasi Baris (<span id="lbl-line-height">1.5</span>)</label>
+                                        <input type="range" id="cfg-line-height" min="1.15" max="2.0" step="0.05" value="1.5" oninput="applyPaperLayout()" class="w-full accent-jsit-600">
+                                    </div>
+                                </div>
+
+                                <!-- Margin Controls (mm) -->
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Pengaturan Margin Kertas (mm)</label>
+                                    <div class="grid grid-cols-4 gap-2">
+                                        <div>
+                                            <span class="text-[10px] text-slate-400 block">Atas</span>
+                                            <input type="number" id="cfg-margin-top" value="18" min="5" max="40" oninput="applyPaperLayout()" class="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5">
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] text-slate-400 block">Bawah</span>
+                                            <input type="number" id="cfg-margin-bottom" value="18" min="5" max="40" oninput="applyPaperLayout()" class="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5">
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] text-slate-400 block">Kiri</span>
+                                            <input type="number" id="cfg-margin-left" value="22" min="5" max="40" oninput="applyPaperLayout()" class="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5">
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] text-slate-400 block">Kanan</span>
+                                            <input type="number" id="cfg-margin-right" value="20" min="5" max="40" oninput="applyPaperLayout()" class="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Editable Redaksi Baku (Salam, Pembuka, Penutup, Pejabat) -->
+                                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-xs font-bold text-jsit-700 dark:text-jsit-400">Sunting & Upload Template Baku</p>
+                                        <label for="upload-template-file" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-jsit-600 hover:bg-jsit-700 text-white text-[11px] font-bold shadow-xs transition-colors">
+                                            <i data-lucide="upload" class="w-3 h-3"></i> Upload File Template
+                                        </label>
+                                        <input type="file" id="upload-template-file" accept=".txt,.html,.htm,.json,.doc" onchange="handleUploadTemplateFile(event)" class="hidden">
+                                    </div>
+                                    <p id="uploaded-template-status" class="text-[10px] text-slate-500 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg">
+                                        Mendukung unggah file <strong>.TXT, .HTML, .JSON, atau .DOC</strong>. Gunakan variabel <code class="font-mono text-jsit-600">{{ISI}}</code>, <code class="font-mono text-jsit-600">{{TUJUAN}}</code>, atau <code class="font-mono text-jsit-600">{{PERIHAL}}</code> bila perlu.
+                                    </p>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Kalimat Pembuka Baku</label>
+                                        <textarea id="cfg-pembuka" rows="2" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5">Ba'da salam, semoga Allah Subhanahu Wa Ta'ala senantiasa melimpahkan rahmat, taufik, dan hidayah-Nya kepada kita semua dalam menjalankan amanah pendidikan dan dakwah. Aamiin.</textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Kalimat Penutup Baku</label>
+                                        <textarea id="cfg-penutup" rows="2" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5">Demikian surat ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan Jazakumullahu Khairan Katsiran.</textarea>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Nama Ketua Wilayah</label>
+                                            <input type="text" id="cfg-ketua-nama" value="Dr. H. Muhammad Ridwan, M.Pd.I." oninput="updateLiveLetter()" class="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Nama Sekretaris</label>
+                                            <input type="text" id="cfg-sekretaris-nama" value="Ust. Ahmad Fauzi, M.Pd." oninput="updateLiveLetter()" class="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5">
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Live Paper Preview (7 Cols) -->
                         <div class="lg:col-span-7 bg-slate-200/70 dark:bg-slate-800/50 p-4 sm:p-6 rounded-2xl border border-slate-300/60 dark:border-slate-700 overflow-x-auto">
-                            <div id="printable-letter" class="bg-white text-slate-900 w-full max-w-[210mm] mx-auto p-8 sm:p-12 shadow-xl rounded-sm font-serif text-[13px] leading-relaxed">
+                            <div id="printable-letter" style="width: 210mm; min-height: 297mm; padding: 18mm 20mm 18mm 22mm; font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.5;" class="bg-white text-slate-900 mx-auto shadow-xl rounded-xs transition-all">
                                 
                                 <!-- KOP SURAT RESMI JSIT LAMPUNG (BIRU & EMAS) -->
                                 <div class="flex items-center gap-4 pb-3 border-b-4 border-double border-blue-900">
@@ -656,12 +777,12 @@
 
                                 <!-- Metadata Surat -->
                                 <div class="mt-5 flex justify-between items-start">
-                                    <table class="text-[12.5px]">
+                                    <table>
                                         <tr><td class="pr-3">Nomor</td><td>: <span id="prev-nomor" class="font-semibold"></span></td></tr>
                                         <tr><td class="pr-3">Lampiran</td><td>: <span id="prev-lampiran"></span></td></tr>
                                         <tr><td class="pr-3">Perihal</td><td>: <strong id="prev-perihal"></strong></td></tr>
                                     </table>
-                                    <p class="text-[12.5px]">Bandar Lampung, <span id="prev-tanggal">16 Desember 2026</span></p>
+                                    <p>Bandar Lampung, <span id="prev-tanggal">17 Desember 2026</span></p>
                                 </div>
 
                                 <!-- Tujuan -->
@@ -674,40 +795,53 @@
                                 <!-- Salam & Isi -->
                                 <div class="mt-5 space-y-3 text-justify">
                                     <p class="italic font-semibold">Assalamu'alaikum Warahmatullahi Wabarakatuh,</p>
-                                    <p>Ba'da salam, semoga Allah Subhanahu Wa Ta'ala senantiasa melimpahkan rahmat, taufik, dan hidayah-Nya kepada kita semua dalam menjalankan amanah pendidikan dan dakwah. Aamiin.</p>
+                                    <p id="prev-pembuka-body">Ba'da salam, semoga Allah Subhanahu Wa Ta'ala senantiasa melimpahkan rahmat, taufik, dan hidayah-Nya kepada kita semua dalam menjalankan amanah pendidikan dan dakwah. Aamiin.</p>
                                     <p id="prev-isi-body"></p>
                                     
                                     <!-- Detail Box -->
                                     <div id="prev-detail-box" class="pl-6 py-1 space-y-1">
-                                        <table class="text-[12.5px]">
-                                            <tr><td class="w-28">Hari, Tanggal</td><td>: <strong id="prev-hari"></strong></td></tr>
+                                        <table>
+                                            <tr><td class="w-32">Hari, Tanggal</td><td>: <strong id="prev-hari"></strong></td></tr>
                                             <tr><td>Waktu</td><td>: <span id="prev-jam"></span></td></tr>
                                             <tr><td>Tempat</td><td>: <span id="prev-tempat"></span></td></tr>
                                         </table>
                                     </div>
 
-                                    <p>Demikian surat ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan <em>Jazakumullahu Khairan Katsiran</em>.</p>
+                                    <p id="prev-penutup-body">Demikian surat ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan <em>Jazakumullahu Khairan Katsiran</em>.</p>
                                     <p class="italic font-semibold">Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
                                 </div>
 
-                                <!-- Signature Block -->
-                                <div class="mt-8 grid grid-cols-2 gap-6 text-center text-[12.5px]">
+                                <!-- Signature Block + Embedded Scannable QR Code -->
+                                <div class="mt-8 grid grid-cols-2 gap-6 text-center items-end">
                                     <div>
                                         <p>Ketua Wilayah,</p>
-                                        <div class="h-16 flex items-center justify-center my-1">
-                                            <span class="text-[10px] font-sans text-slate-400 border border-dashed border-slate-300 px-2 py-1 rounded">[Menunggu TTE Ketua]</span>
+                                        <div class="my-2 flex flex-col items-center justify-center min-h-[115px]">
+                                            <!-- Scannable QR Container inside Letter (Clean Quiet Zone) -->
+                                            <div id="letter-qr-wrapper" class="p-3 bg-white border border-slate-300 rounded-md inline-flex flex-col items-center">
+                                                <div id="letter-embedded-qr" class="bg-white flex items-center justify-center"></div>
+                                                <span id="letter-qr-code-text" class="font-mono text-[8.5pt] font-bold text-slate-900 mt-1.5 tracking-tight">TTE-JSIT-2026-881</span>
+                                            </div>
                                         </div>
-                                        <p class="font-bold underline">Dr. H. Muhammad Ridwan, M.Pd.I.</p>
-                                        <p class="text-[11px] font-sans text-slate-600">NPA. 18.01.0001</p>
+                                        <p class="font-bold underline" id="prev-ketua-nama">Dr. H. Muhammad Ridwan, M.Pd.I.</p>
+                                        <p class="text-[10.5pt] font-sans text-slate-600">NPA. 18.01.0001</p>
                                     </div>
                                     <div>
                                         <p>Sekretaris Wilayah,</p>
-                                        <div class="h-16 flex items-center justify-center my-1">
-                                            <span class="text-[10px] font-sans text-blue-800 bg-blue-50 border border-blue-200 px-2 py-1 rounded">✓ Paraf Digital Sekretaris</span>
+                                        <div class="my-2 flex flex-col items-center justify-center min-h-[96px]">
+                                            <div class="px-3 py-1.5 rounded border border-blue-800/40 bg-blue-50/60 text-blue-900 font-sans text-[9pt]">
+                                                <p class="font-bold">✓ Terverifikasi Sistem</p>
+                                                <p class="text-[8pt]">E-Office JSIT Lampung</p>
+                                            </div>
                                         </div>
-                                        <p class="font-bold underline">Ust. Ahmad Fauzi, M.Pd.</p>
-                                        <p class="text-[11px] font-sans text-slate-600">NPA. 18.01.0002</p>
+                                        <p class="font-bold underline" id="prev-sekretaris-nama">Ust. Ahmad Fauzi, M.Pd.</p>
+                                        <p class="text-[10.5pt] font-sans text-slate-600">NPA. 18.01.0002</p>
                                     </div>
+                                </div>
+
+                                <!-- Footnote Verifikasi Resmi -->
+                                <div class="mt-6 pt-2 border-t border-slate-200 flex items-center justify-between font-sans text-[8.5pt] text-slate-500">
+                                    <span>Dokumen ini sah dan ditandatangani secara elektronik (TTE) oleh PW JSIT Lampung.</span>
+                                    <span id="prev-paper-tag" class="font-mono font-semibold">Format: A4</span>
                                 </div>
 
                             </div>
@@ -994,7 +1128,7 @@
                 <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Sertifikat TTE Dokumen</h3>
                 <button onclick="closeModal('modal-qr-detail')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <div id="qrcode-canvas" class="flex justify-center p-4 bg-white rounded-xl border border-slate-200 mx-auto w-fit"></div>
+            <div id="qrcode-canvas" class="flex justify-center p-5 bg-white rounded-xl border-2 border-slate-200 mx-auto w-fit"></div>
             <div class="text-xs space-y-1">
                 <p id="qr-detail-nomor" class="font-bold text-slate-900 dark:text-white"></p>
                 <p id="qr-detail-hash" class="font-mono text-[11px] text-blue-600 font-bold"></p>
@@ -1423,6 +1557,7 @@
                         }
                     </td>
                     <td class="py-3.5 px-4 text-right space-x-1">
+                        <button onclick="loadSuratToPreview('${item.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-[11px]">Buka Surat & QR</button>
                         ${item.tteSigned 
                             ? `<button onclick="showQRModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-[11px]">Lihat QR</button>`
                             : `<button onclick="signDocumentTTE('${item.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">Tandatangani TTE</button>`
@@ -1443,63 +1578,70 @@
                         </div>
                         <h3 class="font-bold text-sm text-slate-900 dark:text-white">${item.perihal}</h3>
                         <p class="text-xs text-slate-500 mt-1">Tujuan: ${item.tujuan}</p>
-                        <div class="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-[11px] font-mono">
-                            Hash: <strong class="text-jsit-600 dark:text-jsit-400">${item.tteHash}</strong>
+                        <div class="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                            Token: <strong>${item.tteHash}</strong>
                         </div>
                     </div>
-                    <div>
-                        ${item.tteSigned 
-                            ? `<button onclick="showQRModal('${item.id}')" class="w-full py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold text-xs flex items-center justify-center gap-2"><i data-lucide="qr-code" class="w-4 h-4"></i> Tampilkan Sertifikat QR</button>`
-                            : `<button onclick="signDocumentTTE('${item.id}')" class="w-full py-2.5 rounded-xl bg-jsit-600 hover:bg-jsit-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm"><i data-lucide="pen-tool" class="w-4 h-4"></i> Bubuhkan Tanda Tangan Elektronik</button>`
+                    <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <button onclick="loadSuratToPreview('${item.id}')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800">
+                            Lihat Surat
+                        </button>
+                        ${item.tteSigned
+                            ? `<button onclick="showQRModal('${item.id}')" class="flex-1 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2"><i data-lucide="qr-code" class="w-4 h-4 text-gold-400"></i> Tampilkan QR</button>`
+                            : `<button onclick="signDocumentTTE('${item.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2"><i data-lucide="pen-tool" class="w-4 h-4"></i> Sahkan TTE</button>`
                         }
                     </div>
                 </div>
             `).join('');
 
             // 6. Arsip Grid
-            const filteredArchives = window.appState.arsipFilter === 'Semua' 
-                ? window.appState.archives 
-                : window.appState.archives.filter(a => a.kategori === window.appState.arsipFilter);
-
+            const filteredArchives = window.appState.archives.filter(a => {
+                const matchCat = window.appState.arsipFilter === 'Semua' || a.kategori === window.appState.arsipFilter;
+                const matchSearch = a.judul.toLowerCase().includes(q) || a.nomor.toLowerCase().includes(q);
+                return matchCat && matchSearch;
+            });
             document.getElementById('arsip-grid').innerHTML = filteredArchives.map(a => `
                 <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4 hover:border-jsit-500/50 transition-all">
                     <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="px-2.5 py-1 rounded-lg bg-jsit-50 dark:bg-jsit-950 text-jsit-700 dark:text-jsit-300 text-[10px] font-bold">${a.kategori}</span>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-jsit-50 dark:bg-jsit-950 text-jsit-700 dark:text-jsit-300">${a.kategori}</span>
                             <span class="text-[11px] text-slate-400">${a.tanggal}</span>
                         </div>
                         <h3 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${a.judul}</h3>
-                        <p class="font-mono text-[11px] text-slate-500 mt-2">No: ${a.nomor}</p>
+                        <p class="font-mono text-[11px] text-slate-500 mt-1.5">${a.nomor}</p>
                     </div>
-                    <a href="${a.link}" target="_blank" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); showToast('Pratinjau arsip digital siap diunduh.');}" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-jsit-600 hover:text-white text-xs font-bold text-center transition-colors flex items-center justify-center gap-2">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Dokumen Arsip
-                    </a>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Tersimpan</span>
+                        <a href="${a.link}" target="_blank" onclick="if(this.getAttribute('href')==='#'){event.preventDefault();showToast('Pratinjau arsip digital: ${a.nomor}');}" class="text-xs font-bold text-jsit-600 hover:underline flex items-center gap-1">
+                            Buka Dokumen <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
                 </div>
             `).join('');
 
-            // 7. Monitoring Timeline
+            // 7. Monitoring Timeline List
             document.getElementById('monitoring-timeline-list').innerHTML = letters.map(item => `
-                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${item.type === 'masuk' ? 'bg-cyan-100 text-cyan-700' : 'bg-indigo-100 text-indigo-700'}">Surat ${item.type}</span>
-                                <span class="font-mono text-xs font-bold text-slate-500">${item.nomor}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${item.type === 'masuk' ? 'bg-cyan-100 text-cyan-800' : 'bg-indigo-100 text-indigo-800'}">Surat ${item.type}</span>
+                                <span class="font-mono text-xs font-bold text-slate-600 dark:text-slate-300">${item.nomor}</span>
                             </div>
                             <h3 class="font-bold text-sm text-slate-900 dark:text-white mt-1">${item.perihal}</h3>
                         </div>
-                        <span class="self-start sm:self-center text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">${item.status}</span>
+                        <span class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-bold ${item.status === 'Sah TTE' || item.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${item.status}</span>
                     </div>
-                    <div class="mt-4 flex flex-wrap gap-4">
+                    <div class="flex flex-wrap gap-4">
                         ${(item.timeline || []).map((t, idx) => `
-                            <div class="flex items-center gap-2.5 text-xs">
-                                <div class="w-6 h-6 rounded-full bg-jsit-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">${idx + 1}</div>
+                            <div class="flex items-start gap-2.5 text-xs">
+                                <div class="w-6 h-6 rounded-full bg-jsit-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</div>
                                 <div>
                                     <p class="font-bold text-slate-800 dark:text-slate-200">${t.step}</p>
-                                    <p class="text-[11px] text-slate-400">${t.time} • oleh ${t.by}</p>
+                                    <p class="text-[11px] text-slate-400">${t.time} • ${t.by}</p>
                                 </div>
                             </div>
-                        `).join('<div class="hidden sm:flex items-center text-slate-300">→</div>')}
+                        `).join('')}
                     </div>
                 </div>
             `).join('');
@@ -1511,10 +1653,11 @@
             renderAll(val);
         }
 
-        // --- SURAT MASUK & DISPOSISI ACTIONS ---
+        // --- SURAT MASUK & DISPOSISI HANDLERS ---
         function submitSuratMasuk(e) {
             e.preventDefault();
-            const newItem = {
+            const tujuanDisp = document.getElementById('in-disposisi-tujuan').value;
+            const newMail = {
                 id: 'SM-' + Date.now().toString().slice(-4),
                 type: 'masuk',
                 nomor: document.getElementById('in-nomor').value,
@@ -1522,26 +1665,26 @@
                 tujuan: 'PW JSIT Lampung',
                 perihal: document.getElementById('in-perihal').value,
                 sifat: document.getElementById('in-sifat').value,
-                tanggal: '16 Des 2026',
-                status: 'Dalam Disposisi',
-                disposisiTo: document.getElementById('in-disposisi-tujuan').value,
-                disposisiNote: 'Mohon segera dipelajari dan ditindaklanjuti sesuai bidang.',
+                tanggal: '17 Des 2026',
+                status: 'Menunggu Disposisi',
+                disposisiTo: tujuanDisp,
+                disposisiNote: 'Mohon ditindaklanjuti sesuai bidang tugas.',
                 timeline: [
-                    { step: 'Diterima Sekretariat', time: '16 Des 2026, Baru saja', by: window.appState.userRole }
+                    { step: 'Diterima Sekretariat', time: '17 Des 2026, Baru saja', by: window.appState.userRole }
                 ]
             };
-            window.appState.letters.unshift(newItem);
-            if (window.persistLetter) window.persistLetter(newItem);
+            window.appState.letters.unshift(newMail);
+            if (window.persistLetter) window.persistLetter(newMail);
             closeModal('modal-surat-masuk');
             e.target.reset();
             renderAll();
-            showToast('Surat masuk berhasil diregistrasi dan diteruskan ke disposisi.');
+            showToast('Surat masuk berhasil diregistrasi & diteruskan ke ' + tujuanDisp);
         }
 
         function openDisposisiModal(id) {
             const letter = window.appState.letters.find(l => l.id === id);
             if (!letter) return;
-            document.getElementById('disp-letter-id').value = id;
+            document.getElementById('disp-letter-id').value = letter.id;
             document.getElementById('disp-letter-title').textContent = `${letter.nomor} — ${letter.perihal}`;
             openModal('modal-tindak-disposisi');
         }
@@ -1552,73 +1695,292 @@
             const target = document.getElementById('disp-target').value;
             const note = document.getElementById('disp-note').value;
             const letter = window.appState.letters.find(l => l.id === id);
-            if (letter) {
-                letter.disposisiTo = target;
-                letter.disposisiNote = note;
-                letter.status = target.includes('Selesai') ? 'Selesai' : 'Dalam Disposisi';
-                letter.timeline.push({
-                    step: `Disposisi ke ${target}`,
-                    time: '16 Des 2026, Baru saja',
-                    by: window.appState.userRole
-                });
-                if (window.persistLetter) window.persistLetter(letter);
-                renderAll();
-                showToast(`Disposisi berhasil dikirim ke ${target}.`);
-            }
+            if (!letter) return;
+
+            letter.disposisiTo = target;
+            letter.disposisiNote = note;
+            letter.status = target.includes('Arsipkan') ? 'Selesai' : 'Dalam Disposisi';
+            letter.timeline.push({
+                step: `Disposisi ke ${target}`,
+                time: '17 Des 2026, Baru saja',
+                by: window.appState.userRole
+            });
+
+            if (window.persistLetter) window.persistLetter(letter);
             closeModal('modal-tindak-disposisi');
             e.target.reset();
+            renderAll();
+            showToast('Instruksi disposisi berhasil dikirim!');
         }
 
-        // --- AUTOMATIC TEMPLATE GENERATOR ---
+        // --- AUTOMATIC TEMPLATE GENERATOR & LAYOUT ENGINE ---
         const templatesData = {
             undangan: {
                 nomor: '026/PW-JSIT-LPG/XII/2026',
                 perihal: 'Undangan Rapat Koordinasi Wilayah (Rakorwil) JSIT Lampung',
                 tujuan: 'Ketua & Sekretaris JSIT Daerah Kabupaten/Kota se-Provinsi Lampung',
-                isi: 'Sehubungan dengan persiapan agenda strategis semester genap Tahun Pelajaran 2026/2027, Pengurus Wilayah JSIT Indonesia Provinsi Lampung mengundang Bapak/Ibu untuk hadir pada kegiatan Rapat Koordinasi Wilayah yang Insya Allah akan dilaksanakan pada:'
+                isi: 'Sehubungan dengan persiapan agenda strategis semester genap Tahun Pelajaran 2026/2027, Pengurus Wilayah JSIT Indonesia Provinsi Lampung mengundang Bapak/Ibu untuk hadir pada kegiatan Rapat Koordinasi Wilayah yang Insya Allah akan dilaksanakan pada:',
+                showDetail: true
             },
             tugas: {
                 nomor: '027/ST/PW-JSIT-LPG/XII/2026',
                 perihal: 'Surat Tugas Pembinaan & Pendampingan Akreditasi Sekolah',
                 tujuan: 'Tim Bidang Pembinaan Sekolah PW JSIT Lampung',
-                isi: 'Pengurus Wilayah JSIT Indonesia Provinsi Lampung menugaskan kepada Tim Pembina Wilayah untuk melaksanakan visitasi, supervisi mutu, dan pendampingan persiapan akreditasi di unit Sekolah Islam Terpadu yang terjadwal pada:'
+                isi: 'Pengurus Wilayah JSIT Indonesia Provinsi Lampung menugaskan kepada Tim Pembina Wilayah untuk melaksanakan visitasi, supervisi mutu, dan pendampingan persiapan akreditasi di unit Sekolah Islam Terpadu yang terjadwal pada:',
+                showDetail: true
             },
             rekomendasi: {
                 nomor: '028/REK/PW-JSIT-LPG/XII/2026',
                 perihal: 'Surat Rekomendasi Keanggotaan Resmi JSIT Indonesia',
                 tujuan: 'Kepala Dinas Pendidikan dan Kebudayaan Provinsi Lampung',
-                isi: 'Berdasarkan hasil verifikasi administrasi dan visitasi standar mutu kekhasan Sekolah Islam Terpadu, dengan ini Pengurus Wilayah JSIT Indonesia Provinsi Lampung memberikan rekomendasi resmi kepada satuan pendidikan terkait yang akan diverifikasi pada:'
+                isi: 'Berdasarkan hasil verifikasi administrasi dan visitasi standar mutu kekhasan Sekolah Islam Terpadu, dengan ini Pengurus Wilayah JSIT Indonesia Provinsi Lampung memberikan rekomendasi resmi kepada satuan pendidikan terkait yang akan diverifikasi pada:',
+                showDetail: true
             },
             edaran: {
                 nomor: '029/SE/PW-JSIT-LPG/XII/2026',
                 perihal: 'Edaran Pelaksanaan Mukhayyam Al-Qur’an & Pramuka SIT Wilayah Lampung',
                 tujuan: 'Seluruh Kepala Unit TKIT, SDIT, SMPIT, SMAIT se-Provinsi Lampung',
-                isi: 'Dalam rangka menguatkan karakter kepemimpinan dan kecintaan peserta didik terhadap Al-Qur’an, dengan ini kami mengimbau seluruh satuan pendidikan anggota JSIT Lampung untuk berpartisipasi aktif dalam kegiatan yang dilaksanakan pada:'
+                isi: 'Dalam rangka menguatkan karakter kepemimpinan dan kecintaan peserta didik terhadap Al-Qur’an, dengan ini kami mengimbau seluruh satuan pendidikan anggota JSIT Lampung untuk berpartisipasi aktif dalam kegiatan yang dilaksanakan pada:',
+                showDetail: true
             }
         };
+
+        let activePreviewHash = 'TTE-JSIT-2026-881';
+
+        function switchEditorSubTab(panel) {
+            const pKonten = document.getElementById('editor-panel-konten');
+            const pLayout = document.getElementById('editor-panel-layout');
+            const bKonten = document.getElementById('btn-editor-konten');
+            const bLayout = document.getElementById('btn-editor-layout');
+
+            if (panel === 'konten') {
+                pKonten.classList.remove('hidden');
+                pLayout.classList.add('hidden');
+                bKonten.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-jsit-700 dark:text-jsit-400 shadow-xs transition-all';
+                bLayout.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all';
+            } else {
+                pKonten.classList.add('hidden');
+                pLayout.classList.remove('hidden');
+                bLayout.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-jsit-700 dark:text-jsit-400 shadow-xs transition-all';
+                bKonten.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all';
+            }
+        }
+
+        function applyPaperLayout() {
+            const paper = document.getElementById('printable-letter');
+            const size = document.getElementById('cfg-paper-size').value;
+            const fontFamily = document.getElementById('cfg-font-family').value;
+            const fontSize = document.getElementById('cfg-font-size').value;
+            const lineHeight = document.getElementById('cfg-line-height').value;
+            const mTop = document.getElementById('cfg-margin-top').value || 18;
+            const mBottom = document.getElementById('cfg-margin-bottom').value || 18;
+            const mLeft = document.getElementById('cfg-margin-left').value || 22;
+            const mRight = document.getElementById('cfg-margin-right').value || 20;
+
+            document.getElementById('lbl-font-size').textContent = fontSize;
+            document.getElementById('lbl-line-height').textContent = lineHeight;
+            document.getElementById('prev-paper-tag').textContent = `Format: ${size} (${mTop}/${mRight}/${mBottom}/${mLeft}mm)`;
+
+            // Apply Paper Dimensions
+            if (size === 'A4') {
+                paper.style.width = '210mm';
+                paper.style.minHeight = '297mm';
+            } else if (size === 'F4') {
+                paper.style.width = '215mm';
+                paper.style.minHeight = '330mm';
+            } else {
+                paper.style.width = '216mm';
+                paper.style.minHeight = '279mm';
+            }
+
+            paper.style.fontFamily = fontFamily;
+            paper.style.fontSize = fontSize + 'pt';
+            paper.style.lineHeight = lineHeight;
+            paper.style.padding = `${mTop}mm ${mRight}mm ${mBottom}mm ${mLeft}mm`;
+        }
+
+        function saveCurrentAsCustomTemplate() {
+            const customName = 'Template Kustom (' + (document.getElementById('tpl-perihal').value.slice(0, 22) || 'Baru') + ')';
+            const customKey = 'custom_' + Date.now();
+            templatesData[customKey] = {
+                nomor: document.getElementById('tpl-nomor').value,
+                perihal: document.getElementById('tpl-perihal').value,
+                tujuan: document.getElementById('tpl-tujuan').value,
+                isi: document.getElementById('tpl-isi').value,
+                pembuka: document.getElementById('cfg-pembuka').value,
+                penutup: document.getElementById('cfg-penutup').value,
+                showDetail: document.getElementById('tpl-show-detail').checked
+            };
+            const selectEl = document.getElementById('tpl-type');
+            const opt = document.createElement('option');
+            opt.value = customKey;
+            opt.textContent = customName;
+            selectEl.appendChild(opt);
+            selectEl.value = customKey;
+            showToast('Template baku baru berhasil ditambahkan ke daftar pilihan!');
+        }
+
+        function handleUploadTemplateFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const rawContent = e.target.result || '';
+                const statusEl = document.getElementById('uploaded-template-status');
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                const customKey = 'upload_' + Date.now();
+
+                let parsedTpl = {
+                    nomor: document.getElementById('tpl-nomor').value,
+                    perihal: baseName,
+                    tujuan: document.getElementById('tpl-tujuan').value,
+                    isi: '',
+                    pembuka: document.getElementById('cfg-pembuka').value,
+                    penutup: document.getElementById('cfg-penutup').value,
+                    showDetail: true
+                };
+
+                try {
+                    if (file.name.toLowerCase().endsWith('.json')) {
+                        const jsonObj = JSON.parse(rawContent);
+                        parsedTpl = {
+                            nomor: jsonObj.nomor || parsedTpl.nomor,
+                            perihal: jsonObj.perihal || baseName,
+                            tujuan: jsonObj.tujuan || parsedTpl.tujuan,
+                            isi: jsonObj.isi || '',
+                            pembuka: jsonObj.pembuka || parsedTpl.pembuka,
+                            penutup: jsonObj.penutup || parsedTpl.penutup,
+                            showDetail: jsonObj.showDetail !== false
+                        };
+                    } else {
+                        // Ekstrak teks bersih dari file .txt, .html, atau .doc
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = rawContent;
+                        const cleanText = (tempDiv.textContent || tempDiv.innerText || rawContent).trim();
+                        parsedTpl.isi = cleanText;
+                    }
+                } catch (err) {
+                    parsedTpl.isi = rawContent.trim();
+                }
+
+                templatesData[customKey] = parsedTpl;
+                const selectEl = document.getElementById('tpl-type');
+                const opt = document.createElement('option');
+                opt.value = customKey;
+                opt.textContent = 'File Upload: ' + baseName;
+                selectEl.appendChild(opt);
+                selectEl.value = customKey;
+
+                applyLetterTemplate();
+                statusEl.innerHTML = `<span class="text-emerald-700 dark:text-emerald-400 font-bold">✓ Berhasil memuat template:</span> ${file.name}`;
+                showToast(`Format template "${file.name}" berhasil diunggah & diterapkan!`);
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function renderScannableQR(containerEl, payloadText, targetSizePx = 104) {
+            if (!containerEl) return;
+            containerEl.innerHTML = '';
+            // Gunakan Level Koreksi 'L' (7%) & teks ringkas agar modul kotak QR besar, renggang, tidak ramai, dan instan terbaca scanner HP
+            const qr = qrcode(0, 'L');
+            qr.addData(payloadText);
+            qr.make();
+
+            const moduleCount = qr.getModuleCount();
+            const cellSize = Math.max(3, Math.floor(targetSizePx / (moduleCount + 4)));
+            const margin = cellSize * 2; // Quiet zone putih bersih di sekeliling QR
+            const totalSize = moduleCount * cellSize + margin * 2;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = totalSize;
+            canvas.height = totalSize;
+            canvas.style.width = targetSizePx + 'px';
+            canvas.style.height = targetSizePx + 'px';
+            canvas.style.imageRendering = 'pixelated';
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, totalSize, totalSize);
+
+            ctx.fillStyle = '#000000';
+            for (let row = 0; row < moduleCount; row++) {
+                for (let col = 0; col < moduleCount; col++) {
+                    if (qr.isDark(row, col)) {
+                        ctx.fillRect(margin + col * cellSize, margin + row * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+            containerEl.appendChild(canvas);
+        }
 
         function applyLetterTemplate() {
             const key = document.getElementById('tpl-type').value;
             const data = templatesData[key];
+            if (!data) return;
             document.getElementById('tpl-nomor').value = data.nomor;
             document.getElementById('tpl-perihal').value = data.perihal;
             document.getElementById('tpl-tujuan').value = data.tujuan;
             document.getElementById('tpl-isi').value = data.isi;
+            if (data.pembuka) document.getElementById('cfg-pembuka').value = data.pembuka;
+            if (data.penutup) document.getElementById('cfg-penutup').value = data.penutup;
+            document.getElementById('tpl-show-detail').checked = data.showDetail !== false;
             updateLiveLetter();
         }
 
         function updateLiveLetter() {
-            document.getElementById('prev-nomor').textContent = document.getElementById('tpl-nomor').value;
+            const nomor = document.getElementById('tpl-nomor').value;
+            const perihal = document.getElementById('tpl-perihal').value;
+            const showDetail = document.getElementById('tpl-show-detail').checked;
+            const embedQR = document.getElementById('tpl-embed-qr').checked;
+
+            document.getElementById('prev-nomor').textContent = nomor;
             document.getElementById('prev-lampiran').textContent = document.getElementById('tpl-lampiran').value;
-            document.getElementById('prev-perihal').textContent = document.getElementById('tpl-perihal').value;
+            document.getElementById('prev-perihal').textContent = perihal;
             document.getElementById('prev-tujuan').textContent = document.getElementById('tpl-tujuan').value;
+            document.getElementById('prev-pembuka-body').textContent = document.getElementById('cfg-pembuka').value;
             document.getElementById('prev-isi-body').textContent = document.getElementById('tpl-isi').value;
+            document.getElementById('prev-penutup-body').textContent = document.getElementById('cfg-penutup').value;
             document.getElementById('prev-hari').textContent = document.getElementById('tpl-waktu-hari').value;
             document.getElementById('prev-jam').textContent = document.getElementById('tpl-waktu-jam').value;
             document.getElementById('prev-tempat').textContent = document.getElementById('tpl-tempat').value;
+            document.getElementById('prev-ketua-nama').textContent = document.getElementById('cfg-ketua-nama').value;
+            document.getElementById('prev-sekretaris-nama').textContent = document.getElementById('cfg-sekretaris-nama').value;
+
+            // Toggle Detail Waktu/Tempat
+            document.getElementById('prev-detail-box').style.display = showDetail ? 'block' : 'none';
+            document.getElementById('tpl-detail-inputs').style.display = showDetail ? 'block' : 'none';
+
+            // Update Embedded QR Code inside the Letter (Ringkas & Renggang agar langsung terbaca)
+            const qrWrapper = document.getElementById('letter-qr-wrapper');
+            if (embedQR) {
+                qrWrapper.style.display = 'inline-flex';
+                document.getElementById('letter-qr-code-text').textContent = activePreviewHash;
+                const qrPayload = `JSIT-LPG|${activePreviewHash}|${nomor}`;
+                renderScannableQR(document.getElementById('letter-embedded-qr'), qrPayload, 102);
+            } else {
+                qrWrapper.style.display = 'none';
+            }
+        }
+
+        function loadSuratToPreview(id) {
+            const letter = window.appState.letters.find(l => l.id === id);
+            if (!letter) return;
+            document.getElementById('tpl-nomor').value = letter.nomor;
+            document.getElementById('tpl-perihal').value = letter.perihal;
+            document.getElementById('tpl-tujuan').value = letter.tujuan;
+            document.getElementById('tpl-embed-qr').checked = true;
+            activePreviewHash = letter.tteHash || 'TTE-JSIT-2026-881';
+            switchTab('buat-surat');
+            updateLiveLetter();
+            showToast(`Surat ${letter.nomor} dimuat ke pratinjau lengkap dengan QR Code.`);
         }
 
         function saveGeneratedLetter() {
+            const generatedHash = 'TTE-JSIT-2026-' + Math.floor(100 + Math.random() * 900);
+            activePreviewHash = generatedHash;
+            updateLiveLetter();
             const newOut = {
                 id: 'SK-' + Date.now().toString().slice(-4),
                 type: 'keluar',
@@ -1627,20 +1989,20 @@
                 tujuan: document.getElementById('tpl-tujuan').value,
                 perihal: document.getElementById('tpl-perihal').value,
                 sifat: 'Segera',
-                tanggal: '16 Des 2026',
+                tanggal: '17 Des 2026',
                 status: 'Menunggu TTE',
                 tteSigned: false,
-                tteHash: 'TTE-JSIT-2026-' + Math.floor(100 + Math.random() * 900),
+                tteHash: generatedHash,
                 tteSigner: '-',
                 timeline: [
-                    { step: 'Surat Otomatis Dibuat', time: '16 Des 2026, Baru saja', by: window.appState.userRole }
+                    { step: 'Surat Otomatis Dibuat', time: '17 Des 2026, Baru saja', by: window.appState.userRole }
                 ]
             };
             window.appState.letters.unshift(newOut);
             if (window.persistLetter) window.persistLetter(newOut);
             renderAll();
             switchTab('tte');
-            showToast('Surat berhasil disimpan! Siap ditandatangani secara elektronik (TTE).');
+            showToast('Surat berhasil disimpan dengan QR Code! Siap disahkan TTE.');
         }
 
         // --- TTE & QR VERIFICATION ---
@@ -1652,9 +2014,10 @@
             letter.tteSigner = `${window.appState.userName} (${window.appState.userRole})`;
             letter.timeline.push({
                 step: 'Ditandatangani Elektronik (TTE)',
-                time: '16 Des 2026, Baru saja',
+                time: '17 Des 2026, Baru saja',
                 by: window.appState.userRole
             });
+            activePreviewHash = letter.tteHash;
             if (window.persistLetter) window.persistLetter(letter);
             renderAll();
             showToast('Dokumen resmi ditandatangani secara elektronik dengan sertifikat QR!');
@@ -1665,14 +2028,10 @@
             const letter = window.appState.letters.find(l => l.id === id);
             if (!letter) return;
             const qrContainer = document.getElementById('qrcode-canvas');
-            qrContainer.innerHTML = '';
-            new QRCode(qrContainer, {
-                text: `https://jsitlampung.or.id/verify/${letter.tteHash}`,
-                width: 150,
-                height: 150,
-                colorDark: '#1e3a8a',
-                colorLight: '#ffffff'
-            });
+            // Payload ringkas agar matriks QR renggang, kontras tinggi, dan instan di-scan kamera HP
+            const scanPayload = `JSIT-LPG|${letter.tteHash}|${letter.nomor}`;
+            renderScannableQR(qrContainer, scanPayload, 200);
+
             document.getElementById('qr-detail-nomor').textContent = letter.nomor;
             document.getElementById('qr-detail-hash').textContent = letter.tteHash;
             document.getElementById('qr-detail-signer').textContent = 'Penandatangan: ' + letter.tteSigner;
@@ -1759,6 +2118,7 @@
 
         // --- INITIALIZE ON LOAD ---
         window.addEventListener('DOMContentLoaded', () => {
+            applyPaperLayout();
             applyLetterTemplate();
             renderAll();
         });
