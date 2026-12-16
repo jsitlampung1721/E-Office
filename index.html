@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Office JSIT Wilayah Lampung | Sistem Persuratan & Administrasi Digital</title>
+    
+    <!-- Tailwind CSS CDN (Fast Loading) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons (Lightweight & Crisp) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- QRCode.js for Electronic Signature Verification -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        jsit: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#172554',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Print Rules */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        /* Print Styling for Official JSIT Letter */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-letter, #printable-letter * {
+                visibility: visible;
+            }
+            #printable-letter {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20mm;
+                box-shadow: none !important;
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        /* Glassmorphism & Subtle Animations */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+        }
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.85);
+        }
+        .tab-transition {
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Motif Batik Parang Khas JSIT Biru & Aksen Kuning-Hijau */
+        .batik-jsit-pattern {
+            background-color: #0b3d91;
+            background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='parang' width='60' height='60' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 0 L60 60 M-15 45 L15 75 M45 -15 L75 15' stroke='%231e56b5' stroke-width='2' opacity='0.45'/%3E%3Cpath d='M10 4 C22 14, 26 28, 18 36 C12 42, 6 34, 12 28 C16 24, 22 32, 32 42 C42 52, 48 56, 54 50' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' opacity='0.22'/%3E%3Cpath d='M22 2 C34 12, 38 26, 30 34 C24 40, 18 32, 24 26' fill='none' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round' opacity='0.28'/%3E%3Ccircle cx='44' cy='14' r='2' fill='%23ffffff' opacity='0.25'/%3E%3Ccircle cx='50' cy='18' r='1.8' fill='%23ffffff' opacity='0.22'/%3E%3Ccircle cx='40' cy='20' r='1.8' fill='%23ffffff' opacity='0.22'/%3E%3Cpath d='M6 48 Q16 56 26 48 Q18 51 6 48 Z' fill='%23fbbf24' opacity='0.65'/%3E%3Cpath d='M16 49 L11 40' stroke='%2310b981' stroke-width='2.2' stroke-linecap='round' opacity='0.75'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23parang)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-jsit-500 selection:text-white transition-colors duration-200">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0">
+            
+            <!-- Brand Header -->
+            <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <!-- Custom JSIT Lampung Emblem SVG -->
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-jsit-600 to-jsit-800 flex items-center justify-center text-white shadow-lg shadow-jsit-600/20 shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-display font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">E-OFFICE</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-gold-500/15 text-gold-600 dark:text-gold-400">v2.5</span>
+                        </div>
+                        <p class="text-xs font-medium text-jsit-700 dark:text-jsit-400">JSIT Wilayah Lampung</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+                
+                <!-- Section: Utama -->
+                <div>
+                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Utama</p>
+                    <div class="space-y-1">
+                        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-jsit-600 text-white shadow-md shadow-jsit-600/20">
+                            <span class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Beranda</span>
+                        </button>
+                        <button onclick="switchTab('monitoring')" data-nav="monitoring" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                            <span class="flex items-center gap-3"><i data-lucide="activity" class="w-4 h-4"></i> Monitoring Status</span>
+                            <span id="badge-monitoring" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">3</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section: Manajemen Persuratan -->
+                <div>
+                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Manajemen Persuratan</p>
+                    <div class="space-y-1">
+                        <button onclick="switchTab('surat-masuk')" data-nav="surat-masuk" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                            <span class="flex items-center gap-3"><i data-lucide="mail-open" class="w-4 h-4"></i> Surat Masuk</span>
+                            <span id="badge-masuk" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                        </button>
+                        <button onclick="switchTab('disposisi')" data-nav="disposisi" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                            <span class="flex items-center gap-3"><i data-lucide="git-branch" class="w-4 h-4"></i> Disposisi Digital</span>
+                            <span id="badge-disposisi" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">0</span>
+                        </button>
+                        <button onclick="switchTab('surat-keluar')" data-nav="surat-keluar" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                            <span class="flex items-center gap-3"><i data-lucide="send" class="w-4 h-4"></i> Surat Keluar</span>
+                            <span id="badge-keluar" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                        </button>
+                        <button onclick="switchTab('buat-surat')" data-nav="buat-surat" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                            <span class="flex items-center gap-3"><i data-lucide="file-plus-2" class="w-4 h-4 text-jsit-600 dark:text-jsit-400"></i> Buat Surat Otomatis</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-jsit-100 text-jsit-700 dark:bg-jsit-900/50 dark:text-jsit-300">AI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section: Keabsahan & Arsip -->
+                <div>
+                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Keabsahan & Arsip</p>
+                    <div class="space-y-1">
+                        <button onclick="switchTab('tte')" data-nav="tte" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                            <span class="flex items-center gap-3"><i data-lucide="shield-check" class="w-4 h-4"></i> Tanda Tangan (TTE)</span>
+                            <span id="badge-tte" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">0</span>
+                        </button>
+                        <button onclick="switchTab('arsip')" data-nav="arsip" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                            <span class="flex items-center gap-3"><i data-lucide="archive" class="w-4 h-4"></i> Arsip Organisasi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section: Deployment & Cloud -->
+                <div>
+                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Sistem & Integrasi</p>
+                    <button onclick="switchTab('cloud-setup')" data-nav="cloud-setup" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all">
+                        <span class="flex items-center gap-3"><i data-lucide="cloud-cog" class="w-4 h-4 text-amber-500"></i> Koneksi Cloud & GitHub</span>
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Active Role Selector Card -->
+            <div class="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Simulasi Peran Pengguna</label>
+                <select id="role-selector" onchange="changeUserRole(this.value)" class="w-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-jsit-500">
+                    <option value="Ketua Wilayah">Ketua Wilayah (Tanda Tangan TTE)</option>
+                    <option value="Sekretaris Wilayah" selected>Sekretaris Wilayah (Admin Penuh)</option>
+                    <option value="Ketua Bidang Pembinaan">Ketua Bidang Pembinaan (Disposisi)</option>
+                    <option value="Staf Kesekretariatan">Staf Kesekretariatan (Input & Arsip)</option>
+                </select>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="flex-1 flex flex-col min-w-0">
+            
+            <!-- TOP BAR -->
+            <header class="sticky top-0 z-20 h-16 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 w-64 md:w-80 border border-transparent focus-within:border-jsit-500 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2"></i>
+                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Cari nomor surat, perihal, atau pengirim..." class="bg-transparent text-xs w-full focus:outline-none text-slate-700 dark:text-slate-200">
+                    </div>
+                </div>
+
+                <!-- Right Status & Controls -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- TTE Status Pill -->
+                    <button onclick="switchTab('tte')" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span>TTE JSIT Aktif</span>
+                    </button>
+
+                    <!-- Cloud Sync Pill -->
+                    <button onclick="switchTab('cloud-setup')" id="header-sync-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+                        <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Mode Lokal</span>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleDarkMode()" title="Ubah Tema Tampilan" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    </button>
+
+                    <!-- Profile Badge -->
+                    <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200 dark:border-slate-700">
+                        <div class="text-right hidden sm:block">
+                            <p id="header-user-name" class="text-xs font-bold text-slate-800 dark:text-white leading-tight">Ust. Ahmad Fauzi, M.Pd.</p>
+                            <p id="header-user-role" class="text-[11px] font-medium text-jsit-600 dark:text-jsit-400">Sekretaris Wilayah</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-jsit-800 to-jsit-500 text-white font-bold text-xs flex items-center justify-center shadow-sm border border-gold-400/40">
+                            JSIT
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DYNAMIC CONTENT AREA -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+                
+                <!-- ==================== 1. BERANDA / DASHBOARD ==================== -->
+                <section id="tab-dashboard" class="tab-content tab-transition space-y-6">
+                    
+                    <!-- Top Metric Cards (Inspired by Reference, Upgraded) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div onclick="switchTab('surat-masuk')" class="cursor-pointer group bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-jsit-500/50 shadow-xs hover:shadow-md transition-all">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Surat Masuk Diterima</p>
+                                    <h3 id="stat-masuk" class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1">0</h3>
+                                </div>
+                                <div class="p-3 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="inbox" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-3 flex items-center gap-1">
+                                <span class="text-emerald-600 font-semibold">+2 minggu ini</span> • Sekretariat Wilayah
+                            </p>
+                        </div>
+
+                        <div onclick="switchTab('disposisi')" class="cursor-pointer group bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-amber-500/50 shadow-xs hover:shadow-md transition-all">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Disposisi Berjalan</p>
+                                    <h3 id="stat-disposisi" class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1">0</h3>
+                                </div>
+                                <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="git-pull-request" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-3">Menunggu tindak lanjut bidang</p>
+                        </div>
+
+                        <div onclick="switchTab('surat-keluar')" class="cursor-pointer group bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-indigo-500/50 shadow-xs hover:shadow-md transition-all">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Surat Keluar Terbit</p>
+                                    <h3 id="stat-keluar" class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1">0</h3>
+                                </div>
+                                <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="send" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-3">Penomoran otomatis terintegrasi</p>
+                        </div>
+
+                        <div onclick="switchTab('tte')" class="cursor-pointer group bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/50 shadow-xs hover:shadow-md transition-all">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Surat Sah TTE QR</p>
+                                    <h3 id="stat-tte" class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1">0</h3>
+                                </div>
+                                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="qr-code" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-3">Terverifikasi digital JSIT Lampung</p>
+                        </div>
+                    </div>
+
+                    <!-- Main Hero & Quick Actions Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Left 2 Cols: Welcome Banner + Recent Activity -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Welcome Card dengan Motif Batik JSIT -->
+                            <div class="relative overflow-hidden rounded-2xl batik-jsit-pattern text-white p-6 sm:p-7 shadow-lg shadow-jsit-900/20 border border-jsit-600/40">
+                                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                                    <div class="space-y-2.5 max-w-lg">
+                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold border border-white/15">
+                                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-400"></i>
+                                            <span>Jaringan Sekolah Islam Terpadu • Wilayah Lampung</span>
+                                        </div>
+                                        <h1 class="text-xl sm:text-2xl font-display font-bold leading-snug">
+                                            Assalamu'alaikum, <span id="welcome-name">Ust. Ahmad Fauzi</span>!
+                                        </h1>
+                                        <p class="text-xs sm:text-sm text-blue-50/95 leading-relaxed">
+                                            Sertifikat Tanda Tangan Elektronik (TTE) internal JSIT Lampung Anda berstatus <strong>Aktif & Terverifikasi</strong>. Siap menandatangani dan mendisposisikan surat dari mana saja.
+                                        </p>
+                                        <div class="pt-2 flex flex-wrap gap-2.5">
+                                            <button onclick="switchTab('buat-surat')" class="px-4 py-2 rounded-xl bg-white text-jsit-800 font-bold text-xs shadow-sm hover:bg-blue-50 transition-all flex items-center gap-2">
+                                                <i data-lucide="wand-2" class="w-4 h-4"></i> Buat Surat Otomatis
+                                            </button>
+                                            <button onclick="switchTab('monitoring')" class="px-4 py-2 rounded-xl bg-jsit-950/45 hover:bg-jsit-950/65 border border-white/25 text-white font-semibold text-xs transition-all flex items-center gap-2">
+                                                <i data-lucide="radar" class="w-4 h-4"></i> Lacak Status Surat
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Decorative Digital Seal Illustration -->
+                                    <div class="hidden sm:flex flex-col items-center justify-center p-4 rounded-2xl bg-jsit-950/40 backdrop-blur-md border border-gold-400/30 shrink-0">
+                                        <i data-lucide="fingerprint" class="w-14 h-14 text-gold-400 mb-1.5"></i>
+                                        <span class="text-[10px] font-bold uppercase tracking-widest text-blue-100">Sertifikat Aktif</span>
+                                        <span class="text-[10px] text-gold-400 font-mono mt-0.5">ID: JSIT-LPG-01</span>
+                                    </div>
+                                </div>
+                                <!-- Subtle Gradient Overlay for Text Contrast -->
+                                <div class="absolute inset-0 bg-gradient-to-r from-jsit-950/75 via-jsit-900/45 to-transparent pointer-events-none"></div>
+                            </div>
+
+                            <!-- Recent Letters Table Preview -->
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                    <div>
+                                        <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Aktivitas Persuratan Terkini</h2>
+                                        <p class="text-xs text-slate-500">Pembaruan real-time surat masuk, disposisi, dan surat keluar</p>
+                                    </div>
+                                    <button onclick="switchTab('monitoring')" class="text-xs font-bold text-jsit-600 dark:text-jsit-400 hover:underline">Lihat Semua →</button>
+                                </div>
+                                <div id="dashboard-recent-list" class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right 1 Col: Menu Cepat (Inspired by Reference, Upgraded) -->
+                        <div class="space-y-6">
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5">
+                                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Menu Cepat</h2>
+                                <p class="text-xs text-slate-500 mb-4">Akses instan tindakan administrasi</p>
+                                
+                                <div class="space-y-2.5">
+                                    <button onclick="openModal('modal-surat-masuk')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-jsit-500 hover:bg-jsit-50/50 dark:hover:bg-jsit-950/30 transition-all group text-left">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-600 flex items-center justify-center">
+                                                <i data-lucide="mail-plus" class="w-4 h-4"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Registrasi Surat Masuk</p>
+                                                <p class="text-[11px] text-slate-400">Catat & disposisikan surat</p>
+                                            </div>
+                                        </div>
+                                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 group-hover:bg-jsit-600 group-hover:text-white flex items-center justify-center transition-colors">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </span>
+                                    </button>
+
+                                    <button onclick="switchTab('buat-surat')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-jsit-500 hover:bg-jsit-50/50 dark:hover:bg-jsit-950/30 transition-all group text-left">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950 text-jsit-600 flex items-center justify-center">
+                                                <i data-lucide="file-signature" class="w-4 h-4"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Surat Keluar Otomatis</p>
+                                                <p class="text-[11px] text-slate-400">Gunakan template resmi JSIT</p>
+                                            </div>
+                                        </div>
+                                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 group-hover:bg-jsit-600 group-hover:text-white flex items-center justify-center transition-colors">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </span>
+                                    </button>
+
+                                    <button onclick="openModal('modal-verify-qr')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-jsit-500 hover:bg-jsit-50/50 dark:hover:bg-jsit-950/30 transition-all group text-left">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center">
+                                                <i data-lucide="scan-line" class="w-4 h-4"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Verifikasi Keaslian TTE</p>
+                                                <p class="text-[11px] text-slate-400">Cek kode validasi dokumen</p>
+                                            </div>
+                                        </div>
+                                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 group-hover:bg-jsit-600 group-hover:text-white flex items-center justify-center transition-colors">
+                                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                        </span>
+                                    </button>
+
+                                    <button onclick="openModal('modal-upload-arsip')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-jsit-500 hover:bg-jsit-50/50 dark:hover:bg-jsit-950/30 transition-all group text-left">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-600 flex items-center justify-center">
+                                                <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Tambah Arsip SK / Dokumen</p>
+                                                <p class="text-[11px] text-slate-400">Simpan dokumen organisasi</p>
+                                            </div>
+                                        </div>
+                                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 group-hover:bg-jsit-600 group-hover:text-white flex items-center justify-center transition-colors">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Guide & GitHub Deploy Card -->
+                            <div class="rounded-2xl batik-jsit-pattern text-white p-5 border border-jsit-700/60 relative overflow-hidden">
+                                <div class="relative z-10">
+                                    <div class="flex items-center gap-2.5 mb-2">
+                                        <div class="p-2 rounded-lg bg-gold-500/25 text-gold-400">
+                                            <i data-lucide="rocket" class="w-4 h-4"></i>
+                                        </div>
+                                        <h3 class="font-display font-bold text-sm">Siap Deploy & Online!</h3>
+                                    </div>
+                                    <p class="text-xs text-blue-100 leading-relaxed mb-4">
+                                        Aplikasi ini dibangun sebagai <em>Single-File App</em> super cepat. Unggah langsung ke GitHub Pages dan tempel konfigurasi database Anda untuk sinkronisasi online seluruh pengurus JSIT Lampung.
+                                    </p>
+                                    <button onclick="switchTab('cloud-setup')" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-2">
+                                        <i data-lucide="settings-2" class="w-4 h-4"></i> Konfigurasi Online Sekarang
+                                    </button>
+                                </div>
+                                <div class="absolute inset-0 bg-slate-950/60 pointer-events-none"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 2. SURAT MASUK ==================== -->
+                <section id="tab-surat-masuk" class="tab-content hidden tab-transition space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-xl font-display font-bold text-slate-900 dark:text-white">Surat Masuk</h1>
+                            <p class="text-xs text-slate-500">Daftar surat masuk dari DPP JSIT, Dinas Pendidikan, maupun Sekolah Islam Terpadu se-Lampung</p>
+                        </div>
+                        <button onclick="openModal('modal-surat-masuk')" class="px-4 py-2.5 rounded-xl bg-jsit-600 hover:bg-jsit-700 text-white font-bold text-xs shadow-sm flex items-center gap-2 self-start">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Catat Surat Masuk
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">No. Agenda & Surat</th>
+                                        <th class="py-3.5 px-4">Pengirim / Instansi</th>
+                                        <th class="py-3.5 px-4">Perihal</th>
+                                        <th class="py-3.5 px-4">Sifat</th>
+                                        <th class="py-3.5 px-4">Status Disposisi</th>
+                                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-surat-masuk" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 3. DISPOSISI DIGITAL ==================== -->
+                <section id="tab-disposisi" class="tab-content hidden tab-transition space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-xl font-display font-bold text-slate-900 dark:text-white">Disposisi Digital</h1>
+                            <p class="text-xs text-slate-500">Teruskan instruksi pimpinan kepada bidang terkait secara cepat dan terlacak</p>
+                        </div>
+                    </div>
+
+                    <div id="disposisi-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== 4. SURAT KELUAR ==================== -->
+                <section id="tab-surat-keluar" class="tab-content hidden tab-transition space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-xl font-display font-bold text-slate-900 dark:text-white">Surat Keluar</h1>
+                            <p class="text-xs text-slate-500">Arsip surat resmi yang diterbitkan oleh JSIT Wilayah Lampung</p>
+                        </div>
+                        <button onclick="switchTab('buat-surat')" class="px-4 py-2.5 rounded-xl bg-jsit-600 hover:bg-jsit-700 text-white font-bold text-xs shadow-sm flex items-center gap-2 self-start">
+                            <i data-lucide="file-plus-2" class="w-4 h-4"></i> Buat Surat Baru
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Nomor Surat</th>
+                                        <th class="py-3.5 px-4">Tujuan</th>
+                                        <th class="py-3.5 px-4">Perihal</th>
+                                        <th class="py-3.5 px-4">Tanggal</th>
+                                        <th class="py-3.5 px-4">Status TTE</th>
+                                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-surat-keluar" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 5. BUAT SURAT OTOMATIS (TEMPLATE GENERATOR) ==================== -->
+                <section id="tab-buat-surat" class="tab-content hidden tab-transition space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-xl font-display font-bold text-slate-900 dark:text-white">Generator Surat Otomatis</h1>
+                            <p class="text-xs text-slate-500">Pilih template resmi JSIT Lampung, isi variabel, pratinjau langsung, dan ajukan TTE</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold hover:bg-slate-50 flex items-center gap-2">
+                                <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
+                            </button>
+                            <button onclick="saveGeneratedLetter()" class="px-4 py-2 rounded-xl bg-jsit-600 hover:bg-jsit-700 text-white text-xs font-bold shadow-sm flex items-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i> Simpan & Ajukan TTE
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- Form Builder (5 Cols) -->
+                        <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Template Surat</label>
+                                <select id="tpl-type" onchange="applyLetterTemplate()" class="w-full text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-jsit-500">
+                                    <option value="undangan">1. Surat Undangan Rapat / Muswil</option>
+                                    <option value="tugas">2. Surat Tugas Pembinaan / Kunjungan SIT</option>
+                                    <option value="rekomendasi">3. Surat Rekomendasi Akreditasi / Kegiatan</option>
+                                    <option value="edaran">4. Surat Edaran Program JSIT Lampung</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor Surat Otomatis</label>
+                                    <input type="text" id="tpl-nomor" oninput="updateLiveLetter()" class="w-full text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Lampiran</label>
+                                    <input type="text" id="tpl-lampiran" value="1 (Satu) Berkas" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Perihal Surat</label>
+                                <input type="text" id="tpl-perihal" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kepada Yth. (Tujuan)</label>
+                                <input type="text" id="tpl-tujuan" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Hari / Tanggal Acara</label>
+                                    <input type="text" id="tpl-waktu-hari" value="Sabtu, 20 Desember 2026" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Pukul</label>
+                                    <input type="text" id="tpl-waktu-jam" value="08.30 WIB s.d. Selesai" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tempat / Media</label>
+                                <input type="text" id="tpl-tempat" value="Aula SDIT Permata Bunda, Bandar Lampung" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Isi Tambahan / Keterangan</label>
+                                <textarea id="tpl-isi" rows="4" oninput="updateLiveLetter()" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 leading-relaxed"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Live Paper Preview (7 Cols) -->
+                        <div class="lg:col-span-7 bg-slate-200/70 dark:bg-slate-800/50 p-4 sm:p-6 rounded-2xl border border-slate-300/60 dark:border-slate-700 overflow-x-auto">
+                            <div id="printable-letter" class="bg-white text-slate-900 w-full max-w-[210mm] mx-auto p-8 sm:p-12 shadow-xl rounded-sm font-serif text-[13px] leading-relaxed">
+                                
+                                <!-- KOP SURAT RESMI JSIT LAMPUNG (BIRU & EMAS) -->
+                                <div class="flex items-center gap-4 pb-3 border-b-4 border-double border-blue-900">
+                                    <div class="w-16 h-16 rounded-full bg-blue-900 text-white flex flex-col items-center justify-center shrink-0 border-2 border-amber-500">
+                                        <span class="font-sans font-black text-sm tracking-tighter">JSIT</span>
+                                        <span class="font-sans text-[8px] tracking-widest uppercase text-amber-300">Lampung</span>
+                                    </div>
+                                    <div class="text-center flex-1">
+                                        <p class="font-sans font-bold text-xs tracking-wider text-blue-800 uppercase">Pengurus Wilayah</p>
+                                        <h2 class="font-sans font-extrabold text-base sm:text-lg text-slate-900 tracking-tight uppercase">Jaringan Sekolah Islam Terpadu (JSIT) Indonesia</h2>
+                                        <h3 class="font-sans font-bold text-sm text-blue-700 uppercase">Wilayah Provinsi Lampung</h3>
+                                        <p class="font-sans text-[10px] text-slate-600 mt-0.5">Jl. ZA. Pagar Alam No. 45, Rajabasa, Kota Bandar Lampung 35144 • Email: sekretariat@jsitlampung.or.id</p>
+                                    </div>
+                                </div>
+
+                                <!-- Metadata Surat -->
+                                <div class="mt-5 flex justify-between items-start">
+                                    <table class="text-[12.5px]">
+                                        <tr><td class="pr-3">Nomor</td><td>: <span id="prev-nomor" class="font-semibold"></span></td></tr>
+                                        <tr><td class="pr-3">Lampiran</td><td>: <span id="prev-lampiran"></span></td></tr>
+                                        <tr><td class="pr-3">Perihal</td><td>: <strong id="prev-perihal"></strong></td></tr>
+                                    </table>
+                                    <p class="text-[12.5px]">Bandar Lampung, <span id="prev-tanggal">16 Desember 2026</span></p>
+                                </div>
+
+                                <!-- Tujuan -->
+                                <div class="mt-5">
+                                    <p>Kepada Yth.</p>
+                                    <p class="font-bold" id="prev-tujuan"></p>
+                                    <p>di - Tempat</p>
+                                </div>
+
+                                <!-- Salam & Isi -->
+                                <div class="mt-5 space-y-3 text-justify">
+                                    <p class="italic font-semibold">Assalamu'alaikum Warahmatullahi Wabarakatuh,</p>
+                                    <p>Ba'da salam, semoga Allah Subhanahu Wa Ta'ala senantiasa melimpahkan rahmat, taufik, dan hidayah-Nya kepada kita semua dalam menjalankan amanah pendidikan dan dakwah. Aamiin.</p>
+                                    <p id="prev-isi-body"></p>
+                                    
+                                    <!-- Detail Box -->
+                                    <div id="prev-detail-box" class="pl-6 py-1 space-y-1">
+                                        <table class="text-[12.5px]">
+                                            <tr><td class="w-28">Hari, Tanggal</td><td>: <strong id="prev-hari"></strong></td></tr>
+                                            <tr><td>Waktu</td><td>: <span id="prev-jam"></span></td></tr>
+                                            <tr><td>Tempat</td><td>: <span id="prev-tempat"></span></td></tr>
+                                        </table>
+                                    </div>
+
+                                    <p>Demikian surat ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan <em>Jazakumullahu Khairan Katsiran</em>.</p>
+                                    <p class="italic font-semibold">Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
+                                </div>
+
+                                <!-- Signature Block -->
+                                <div class="mt-8 grid grid-cols-2 gap-6 text-center text-[12.5px]">
+                                    <div>
+                                        <p>Ketua Wilayah,</p>
+                                        <div class="h-16 flex items-center justify-center my-1">
+                                            <span class="text-[10px] font-sans text-slate-400 border border-dashed border-slate-300 px-2 py-1 rounded">[Menunggu TTE Ketua]</span>
+                                        </div>
+                                        <p class="font-bold underline">Dr. H. Muhammad Ridwan, M.Pd.I.</p>
+                                        <p class="text-[11px] font-sans text-slate-600">NPA. 18.01.0001</p>
+                                    </div>
+                                    <div>
+                                        <p>Sekretaris Wilayah,</p>
+                                        <div class="h-16 flex items-center justify-center my-1">
+                                            <span class="text-[10px] font-sans text-blue-800 bg-blue-50 border border-blue-200 px-2 py-1 rounded">✓ Paraf Digital Sekretaris</span>
+                                        </div>
+                                        <p class="font-bold underline">Ust. Ahmad Fauzi, M.Pd.</p>
+                                        <p class="text-[11px] font-sans text-slate-600">NPA. 18.01.0002</p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 6. TANDA TANGAN ELEKTRONIK (TTE) ==================== -->
+                <section id="tab-tte" class="tab-content hidden tab-transition space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-xl font-display font-bold text-slate-900 dark:text-white">Tanda Tangan Elektronik (TTE)</h1>
+                            <p class="text-xs text-slate-500">Otorisasi dokumen resmi dengan QR Code terenkripsi & jejak audit digital</p>
+                        </div>
+                        <button onclick="openModal('modal-verify-qr')" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 self-start">
+                            <i data-lucide="qr-code" class="w-4 h-4 text-gold-400"></i> Uji Verifikasi Kode TTE
+                        </button>
+                    </div>
+
+                    <div id="tte-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== 7. ARSIP DOKUMEN ORGANISASI ==================== -->
+                <section id="tab-arsip" class="tab-content hidden tab-transition space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-xl font-display font-bold text-slate-900 dark:text-white">Arsip Dokumen Organisasi</h1>
+                            <p class="text-xs text-slate-500">Repositori SK Pengurus, SOP, Notulensi Muswil, dan Laporan JSIT Lampung</p>
+                        </div>
+                        <button onclick="openModal('modal-upload-arsip')" class="px-4 py-2.5 rounded-xl bg-jsit-600 hover:bg-jsit-700 text-white font-bold text-xs flex items-center gap-2 self-start">
+                            <i data-lucide="folder-plus" class="w-4 h-4"></i> Tambah Arsip Digital
+                        </button>
+                    </div>
+
+                    <!-- Category Filter Pills -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterArsip('Semua')" class="arsip-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-jsit-600 text-white">Semua Dokumen</button>
+                        <button onclick="filterArsip('SK Pengurus')" class="arsip-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">SK Pengurus</button>
+                        <button onclick="filterArsip('Pedoman & SOP')" class="arsip-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">Pedoman & SOP</button>
+                        <button onclick="filterArsip('Notulensi & Laporan')" class="arsip-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">Notulensi & Laporan</button>
+                    </div>
+
+                    <div id="arsip-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== 8. MONITORING STATUS SURAT ==================== -->
+                <section id="tab-monitoring" class="tab-content hidden tab-transition space-y-5">
+                    <div>
+                        <h1 class="text-xl font-display font-bold text-slate-900 dark:text-white">Monitoring Status Persuratan</h1>
+                        <p class="text-xs text-slate-500">Pelacakan alur dokumen dari registrasi, disposisi bidang, tanda tangan elektronik, hingga selesai</p>
+                    </div>
+
+                    <div id="monitoring-timeline-list" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== 9. KONEKSI CLOUD & DEPLOY GITHUB ==================== -->
+                <section id="tab-cloud-setup" class="tab-content hidden tab-transition space-y-6">
+                    <div>
+                        <h1 class="text-xl font-display font-bold text-slate-900 dark:text-white">Deployment GitHub & Sinkronisasi Online</h1>
+                        <p class="text-xs text-slate-500">Panduan menghubungkan E-Office JSIT Lampung ke cloud agar data dapat diakses real-time oleh seluruh pengurus</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Firebase / Cloud Config Form -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600">
+                                        <i data-lucide="flame" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="font-display font-bold text-sm text-slate-900 dark:text-white">Koneksi Database Online</h2>
+                                        <p class="text-[11px] text-slate-500">Tempel konfigurasi proyek Firebase Anda di bawah ini</p>
+                                    </div>
+                                </div>
+                                <span id="setup-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Belum Terhubung</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">JSON Konfigurasi Firebase Web App</label>
+                                <textarea id="firebase-config-input" rows="7" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "eoffice-jsit-lampung.firebaseapp.com",
+  "projectId": "eoffice-jsit-lampung",
+  "storageBucket": "eoffice-jsit-lampung.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 focus:outline-none focus:ring-2 focus:ring-jsit-500"></textarea>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2.5">
+                                <button onclick="connectCustomFirebase()" class="px-4 py-2.5 rounded-xl bg-jsit-600 hover:bg-jsit-700 text-white font-bold text-xs flex items-center gap-2">
+                                    <i data-lucide="plug-zap" class="w-4 h-4"></i> Hubungkan & Sinkronkan Online
+                                </button>
+                                <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Unduh Backup Data (.JSON)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step-by-Step GitHub Pages Guide -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white">
+                                    <i data-lucide="github" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h2 class="font-display font-bold text-sm text-slate-900 dark:text-white">Langkah Deploy Gratis di GitHub Pages</h2>
+                                    <p class="text-[11px] text-slate-500">Hanya butuh 2 menit untuk online dengan domain publik</p>
+                                </div>
+                            </div>
+
+                            <ol class="space-y-3 text-xs text-slate-600 dark:text-slate-300 list-decimal pl-4 leading-relaxed">
+                                <li>Buat repositori baru di <strong>GitHub.com</strong> dengan nama misalnya <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">eoffice-jsit-lampung</code> (pilih Public).</li>
+                                <li>Simpan kode aplikasi ini sebagai file bernama <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">index.html</code> lalu unggah ke repositori tersebut.</li>
+                                <li>Masuk ke menu <strong>Settings → Pages</strong> di repositori GitHub Anda, pilih branch <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">main</code> lalu klik <strong>Save</strong>.</li>
+                                <li>Buka proyek di <strong>Console Firebase</strong> → aktifkan <em>Authentication (Anonymous)</em> dan <em>Cloud Firestore</em>, lalu tempel konfigurasi JSON di kolom sebelah kiri agar data tersimpan permanen secara online.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- FOOTER -->
+            <footer class="border-t border-slate-200/80 dark:border-slate-800 py-4 px-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>© 2026 <strong>JSIT Indonesia Wilayah Lampung</strong>. Hak Cipta Dilindungi.</p>
+                <div class="flex items-center gap-4">
+                    <button onclick="switchTab('arsip')" class="hover:text-jsit-600">Arsip SK</button>
+                    <button onclick="openModal('modal-verify-qr')" class="hover:text-jsit-600">Validasi TTE</button>
+                    <button onclick="switchTab('cloud-setup')" class="hover:text-jsit-600">Status Server</button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal 1: Registrasi Surat Masuk -->
+    <div id="modal-surat-masuk" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Registrasi Surat Masuk Baru</h3>
+                <button onclick="closeModal('modal-surat-masuk')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitSuratMasuk(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold mb-1">Nomor Surat Asal</label>
+                        <input type="text" id="in-nomor" required placeholder="Contoh: 042/DPP-JSIT/XII/2026" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">Sifat Surat</label>
+                        <select id="in-sifat" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                            <option value="Segera">Segera / Penting</option>
+                            <option value="Biasa">Biasa</option>
+                            <option value="Rahasia">Rahasia</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Instansi Pengirim</label>
+                    <input type="text" id="in-pengirim" required placeholder="Contoh: DPP JSIT Indonesia / SDIT Insan Kamil" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Perihal Surat</label>
+                    <input type="text" id="in-perihal" required placeholder="Contoh: Undangan Rakornas JSIT 2027" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Tujuan Disposisi Awal</label>
+                    <select id="in-disposisi-tujuan" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                        <option value="Ketua Wilayah">Ketua Wilayah</option>
+                        <option value="Bidang Pembinaan Sekolah">Bidang Pembinaan Sekolah</option>
+                        <option value="Bidang Pembinaan Guru & Tendik">Bidang Pembinaan Guru & Tendik</option>
+                        <option value="Bidang Rintisan & Keanggotaan">Bidang Rintisan & Keanggotaan</option>
+                        <option value="Bendahara Wilayah">Bendahara Wilayah</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-surat-masuk')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-jsit-600 text-white font-bold">Simpan & Kirim Disposisi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Tindak Lanjut Disposisi -->
+    <div id="modal-tindak-disposisi" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Instruksi Disposisi Digital</h3>
+                <button onclick="closeModal('modal-tindak-disposisi')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitDisposisiAction(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="disp-letter-id">
+                <p id="disp-letter-title" class="font-semibold text-jsit-700 dark:text-jsit-400 bg-jsit-50 dark:bg-jsit-950/50 p-3 rounded-xl"></p>
+                <div>
+                    <label class="block font-bold mb-1">Teruskan Kepada</label>
+                    <select id="disp-target" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                        <option value="Bidang Pembinaan Sekolah">Bidang Pembinaan Sekolah</option>
+                        <option value="Bidang Pembinaan Guru & Tendik">Bidang Pembinaan Guru & Tendik</option>
+                        <option value="Bidang Humas & Kemitraan">Bidang Humas & Kemitraan</option>
+                        <option value="Sekretariat Wilayah (Arsipkan)">Sekretariat Wilayah (Selesai & Arsipkan)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Catatan / Instruksi Pimpinan</label>
+                    <textarea id="disp-note" rows="3" required placeholder="Contoh: Mohon segera dikoordinasikan dengan Korwil Kabupaten/Kota..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-tindak-disposisi')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-bold">Kirim Instruksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Verifikasi QR TTE -->
+    <div id="modal-verify-qr" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Verifikasi Keaslian Dokumen TTE</h3>
+                <button onclick="closeModal('modal-verify-qr')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <p class="text-slate-500">Masukkan kode hash/token TTE yang tertera di bawah QR Code surat resmi JSIT Lampung:</p>
+                <div class="flex gap-2">
+                    <input type="text" id="verify-code-input" placeholder="Contoh: TTE-JSIT-2026-881" class="flex-1 font-mono uppercase rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                    <button onclick="runTTEVerification()" class="px-4 py-2 rounded-xl bg-jsit-600 text-white font-bold">Cek</button>
+                </div>
+                <div id="verify-result-box" class="hidden p-4 rounded-xl border"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Tambah Arsip Organisasi -->
+    <div id="modal-upload-arsip" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Tambah Arsip Digital Organisasi</h3>
+                <button onclick="closeModal('modal-upload-arsip')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitArsip(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold mb-1">Judul Dokumen / SK</label>
+                    <input type="text" id="arsip-judul" required placeholder="Contoh: SK Pengurus Wilayah JSIT Lampung 2025-2029" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold mb-1">Kategori</label>
+                        <select id="arsip-kategori" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                            <option value="SK Pengurus">SK Pengurus</option>
+                            <option value="Pedoman & SOP">Pedoman & SOP</option>
+                            <option value="Notulensi & Laporan">Notulensi & Laporan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1">Nomor Dokumen</label>
+                        <input type="text" id="arsip-nomor" required placeholder="SK-01/JSIT-LPG/2026" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Tautan Google Drive / File (Opsional)</label>
+                    <input type="url" id="arsip-link" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-upload-arsip')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-jsit-600 text-white font-bold">Simpan ke Arsip</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 5: QR Detail & Preview Surat Keluar -->
+    <div id="modal-qr-detail" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Sertifikat TTE Dokumen</h3>
+                <button onclick="closeModal('modal-qr-detail')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="qrcode-canvas" class="flex justify-center p-4 bg-white rounded-xl border border-slate-200 mx-auto w-fit"></div>
+            <div class="text-xs space-y-1">
+                <p id="qr-detail-nomor" class="font-bold text-slate-900 dark:text-white"></p>
+                <p id="qr-detail-hash" class="font-mono text-[11px] text-blue-600 font-bold"></p>
+                <p id="qr-detail-signer" class="text-slate-500"></p>
+            </div>
+            <button onclick="copyTTEHash()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kode Validasi
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT & FIREBASE MODULE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- GLOBAL STATE ---
+        window.appState = {
+            userRole: 'Sekretaris Wilayah',
+            userName: 'Ust. Ahmad Fauzi, M.Pd.',
+            isCloudConnected: false,
+            db: null,
+            user: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'jsit-lampung-eoffice',
+            arsipFilter: 'Semua',
+            currentHashToCopy: '',
+            // Initial Rich Mock Data (Works immediately offline & on GitHub Pages)
+            letters: [
+                {
+                    id: 'SM-001',
+                    type: 'masuk',
+                    nomor: '118/DPP-JSIT/XII/2026',
+                    pengirim: 'DPP JSIT Indonesia',
+                    tujuan: 'PW JSIT Lampung',
+                    perihal: 'Instruksi Pelaksanaan Mukerwil & Penguatan Mutu Sekolah Islam Terpadu 2027',
+                    sifat: 'Segera',
+                    tanggal: '14 Des 2026',
+                    status: 'Dalam Disposisi',
+                    disposisiTo: 'Bidang Pembinaan Sekolah',
+                    disposisiNote: 'Mohon segera siapkan instrumen pemetaan mutu SIT se-Lampung.',
+                    timeline: [
+                        { step: 'Diterima Sekretariat', time: '14 Des 2026, 09:15', by: 'Staf Kesekretariatan' },
+                        { step: 'Disposisi ke Bidang Pembinaan', time: '14 Des 2026, 11:40', by: 'Ketua Wilayah' }
+                    ]
+                },
+                {
+                    id: 'SM-002',
+                    type: 'masuk',
+                    nomor: '089/SDIT-PB/XII/2026',
+                    pengirim: 'SDIT Permata Bunda Bandar Lampung',
+                    tujuan: 'PW JSIT Lampung',
+                    perihal: 'Permohonan Narasumber Pelatihan Kurikulum Kekhasan JSIT',
+                    sifat: 'Biasa',
+                    tanggal: '15 Des 2026',
+                    status: 'Menunggu Disposisi',
+                    disposisiTo: 'Ketua Wilayah',
+                    disposisiNote: 'Menunggu arahan penunjukan tim pelatih.',
+                    timeline: [
+                        { step: 'Diterima Sekretariat', time: '15 Des 2026, 14:20', by: 'Sekretaris Wilayah' }
+                    ]
+                },
+                {
+                    id: 'SK-001',
+                    type: 'keluar',
+                    nomor: '024/PW-JSIT-LPG/XII/2026',
+                    pengirim: 'PW JSIT Lampung',
+                    tujuan: 'Seluruh Kepala SIT (TKIT, SDIT, SMPIT, SMAIT) se-Provinsi Lampung',
+                    perihal: 'Undangan Rapat Koordinasi Wilayah Akhir Tahun 2026',
+                    sifat: 'Segera',
+                    tanggal: '16 Des 2026',
+                    status: 'Sah TTE',
+                    tteSigned: true,
+                    tteHash: 'TTE-JSIT-2026-881',
+                    tteSigner: 'Dr. H. Muhammad Ridwan, M.Pd.I. (Ketua Wilayah)',
+                    timeline: [
+                        { step: 'Konsep Surat Dibuat', time: '16 Des 2026, 08:00', by: 'Sekretaris Wilayah' },
+                        { step: 'Ditandatangani Elektronik (TTE)', time: '16 Des 2026, 10:12', by: 'Ketua Wilayah' }
+                    ]
+                },
+                {
+                    id: 'SK-002',
+                    type: 'keluar',
+                    nomor: '025/PW-JSIT-LPG/XII/2026',
+                    pengirim: 'PW JSIT Lampung',
+                    tujuan: 'Tim Asesor Mutu JSIT Wilayah Lampung',
+                    perihal: 'Surat Tugas Visitasi & Pembinaan Sekolah Anggota Baru di Lampung Tengah',
+                    sifat: 'Biasa',
+                    tanggal: '16 Des 2026',
+                    status: 'Menunggu TTE',
+                    tteSigned: false,
+                    tteHash: 'TTE-JSIT-2026-882',
+                    tteSigner: '-',
+                    timeline: [
+                        { step: 'Konsep Surat Dibuat', time: '16 Des 2026, 13:05', by: 'Sekretaris Wilayah' }
+                    ]
+                }
+            ],
+            archives: [
+                {
+                    id: 'ARS-01',
+                    judul: 'SK Susunan Pengurus Wilayah JSIT Indonesia Provinsi Lampung Masa Bakti 2025-2029',
+                    kategori: 'SK Pengurus',
+                    nomor: '012/SK/DPP-JSIT/X/2025',
+                    tanggal: '10 Okt 2025',
+                    link: '#'
+                },
+                {
+                    id: 'ARS-02',
+                    judul: 'Pedoman Standar Mutu & Kekhasan Sekolah Islam Terpadu Edisi V',
+                    kategori: 'Pedoman & SOP',
+                    nomor: 'SOP-MUTU-JSIT-05',
+                    tanggal: '02 Jan 2026',
+                    link: '#'
+                },
+                {
+                    id: 'ARS-03',
+                    judul: 'Notulensi & Rekomendasi Musyawarah Wilayah V JSIT Lampung',
+                    kategori: 'Notulensi & Laporan',
+                    nomor: 'NOT-MUSWIL-V/2025',
+                    tanggal: '18 Nov 2025',
+                    link: '#'
+                }
+            ]
+        };
+
+        // --- AUTOMATIC CLOUD INIT IF ENVIRONMENT CONFIG EXISTS ---
+        async function initAutoFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const cfg = JSON.parse(__firebase_config);
+                    await setupFirebaseConnection(cfg, typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null);
+                }
+            } catch (e) {
+                console.warn('Running in standalone local/GitHub mode:', e.message);
+            }
+        }
+
+        window.connectCustomFirebase = async function() {
+            const raw = document.getElementById('firebase-config-input').value.trim();
+            if (!raw) {
+                showToast('Tempel konfigurasi JSON Firebase terlebih dahulu.', 'error');
+                return;
+            }
+            try {
+                const cfg = JSON.parse(raw);
+                await setupFirebaseConnection(cfg, null);
+                showToast('Berhasil terhubung ke Cloud Database! Data disinkronkan secara real-time.', 'success');
+            } catch (err) {
+                showToast('Format JSON tidak valid atau koneksi gagal: ' + err.message, 'error');
+            }
+        };
+
+        async function setupFirebaseConnection(firebaseConfig, customToken) {
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+
+            if (customToken) {
+                await signInWithCustomToken(auth, customToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                if (!user) return;
+                window.appState.db = db;
+                window.appState.user = user;
+                window.appState.isCloudConnected = true;
+
+                // Update UI Indicators
+                const badge = document.getElementById('header-sync-badge');
+                badge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold';
+                badge.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Online Terhubung</span>`;
+                
+                const setupBadge = document.getElementById('setup-badge');
+                if (setupBadge) {
+                    setupBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+                    setupBadge.textContent = 'Terhubung Real-Time';
+                }
+                document.getElementById('cloud-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+                lucide.createIcons();
+
+                // Listen to Public Letters Collection (Rule 1 & 2 compliant)
+                const lettersCol = collection(db, 'artifacts', window.appState.appId, 'public', 'data', 'letters');
+                onSnapshot(lettersCol, (snapshot) => {
+                    if (!snapshot.empty) {
+                        const cloudLetters = [];
+                        snapshot.forEach(d => cloudLetters.push({ id: d.id, ...d.data() }));
+                        window.appState.letters = cloudLetters;
+                        renderAll();
+                    } else {
+                        // Seed initial letters to cloud if empty
+                        window.appState.letters.forEach(async (item) => {
+                            await setDoc(doc(lettersCol, item.id), item);
+                        });
+                    }
+                }, (err) => console.error('Firestore letters error:', err));
+
+                // Listen to Public Archives Collection
+                const archivesCol = collection(db, 'artifacts', window.appState.appId, 'public', 'data', 'archives');
+                onSnapshot(archivesCol, (snapshot) => {
+                    if (!snapshot.empty) {
+                        const cloudArchives = [];
+                        snapshot.forEach(d => cloudArchives.push({ id: d.id, ...d.data() }));
+                        window.appState.archives = cloudArchives;
+                        renderAll();
+                    } else {
+                        window.appState.archives.forEach(async (item) => {
+                            await setDoc(doc(archivesCol, item.id), item);
+                        });
+                    }
+                }, (err) => console.error('Firestore archives error:', err));
+            });
+        }
+
+        window.persistLetter = async function(letterObj) {
+            if (window.appState.isCloudConnected && window.appState.db && window.appState.user) {
+                const ref = doc(window.appState.db, 'artifacts', window.appState.appId, 'public', 'data', 'letters', letterObj.id);
+                await setDoc(ref, letterObj);
+            }
+        };
+
+        window.persistArchive = async function(archiveObj) {
+            if (window.appState.isCloudConnected && window.appState.db && window.appState.user) {
+                const ref = doc(window.appState.db, 'artifacts', window.appState.appId, 'public', 'data', 'archives', archiveObj.id);
+                await setDoc(ref, archiveObj);
+            }
+        };
+
+        initAutoFirebase();
+    </script>
+
+    <!-- UI & BUSINESS LOGIC SCRIPT -->
+    <script>
+        // --- NAVIGATION & LAYOUT CONTROLS ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            // Update active nav styling
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.nav === tabId) {
+                    btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-jsit-600 text-white shadow-md shadow-jsit-600/20';
+                } else {
+                    btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all';
+                }
+            });
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+            lucide.createIcons();
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-slate-900 dark:bg-emerald-950 border-emerald-500/40 text-white' : 'bg-rose-900 border-rose-500 text-white';
+            const icon = type === 'success' ? 'check-circle-2' : 'alert-circle';
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all transform translate-y-2 opacity-0 ${bg}`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // --- ROLE SIMULATION ---
+        function changeUserRole(role) {
+            const profiles = {
+                'Ketua Wilayah': 'Dr. H. Muhammad Ridwan, M.Pd.I.',
+                'Sekretaris Wilayah': 'Ust. Ahmad Fauzi, M.Pd.',
+                'Ketua Bidang Pembinaan': 'Ust. Hendra Saputra, S.Pd.I.',
+                'Staf Kesekretariatan': 'Ustadzah Siti Nurhaliza, S.Kom.'
+            };
+            window.appState.userRole = role;
+            window.appState.userName = profiles[role] || 'Pengurus JSIT Lampung';
+
+            document.getElementById('header-user-name').textContent = window.appState.userName;
+            document.getElementById('header-user-role').textContent = role;
+            document.getElementById('welcome-name').textContent = window.appState.userName.split(',')[0];
+            showToast(`Peran aktif diubah ke: ${role}`);
+            renderAll();
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderAll(searchQuery = '') {
+            const q = searchQuery.toLowerCase();
+            const letters = window.appState.letters.filter(l => 
+                l.nomor.toLowerCase().includes(q) || 
+                l.perihal.toLowerCase().includes(q) || 
+                l.pengirim.toLowerCase().includes(q) ||
+                l.tujuan.toLowerCase().includes(q)
+            );
+
+            const masuk = letters.filter(l => l.type === 'masuk');
+            const keluar = letters.filter(l => l.type === 'keluar');
+            const disposisi = masuk.filter(l => l.status !== 'Selesai');
+            const tteSigned = keluar.filter(l => l.tteSigned);
+
+            // Update Stats & Badges
+            document.getElementById('stat-masuk').textContent = masuk.length;
+            document.getElementById('stat-disposisi').textContent = disposisi.length;
+            document.getElementById('stat-keluar').textContent = keluar.length;
+            document.getElementById('stat-tte').textContent = tteSigned.length;
+
+            document.getElementById('badge-masuk').textContent = masuk.length;
+            document.getElementById('badge-disposisi').textContent = disposisi.length;
+            document.getElementById('badge-keluar').textContent = keluar.length;
+            document.getElementById('badge-tte').textContent = keluar.length;
+            document.getElementById('badge-monitoring').textContent = letters.length;
+
+            // 1. Dashboard Recent List
+            const recentEl = document.getElementById('dashboard-recent-list');
+            recentEl.innerHTML = letters.slice(0, 4).map(item => {
+                const isMasuk = item.type === 'masuk';
+                const badgeColor = item.status === 'Sah TTE' || item.status === 'Selesai'
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                    : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300';
+                return `
+                    <div class="p-4 flex items-center justify-between gap-4 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="p-2.5 rounded-xl shrink-0 ${isMasuk ? 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950' : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950'}">
+                                <i data-lucide="${isMasuk ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${item.perihal}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${item.nomor} • ${isMasuk ? 'Dari: ' + item.pengirim : 'Ke: ' + item.tujuan}</p>
+                            </div>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${item.status}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Table Surat Masuk
+            document.getElementById('table-surat-masuk').innerHTML = masuk.map(item => `
+                <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                    <td class="py-3.5 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">${item.nomor}<div class="text-[10px] font-sans text-slate-400">${item.tanggal}</div></td>
+                    <td class="py-3.5 px-4 font-medium">${item.pengirim}</td>
+                    <td class="py-3.5 px-4 max-w-xs">${item.perihal}</td>
+                    <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.sifat === 'Segera' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${item.sifat}</span></td>
+                    <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${item.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${item.status}</span>
+                        <div class="text-[10px] text-slate-400 mt-0.5">→ ${item.disposisiTo}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button onclick="openDisposisiModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-jsit-50 dark:bg-jsit-950 text-jsit-700 dark:text-jsit-300 font-bold text-[11px] hover:bg-jsit-600 hover:text-white transition-colors">
+                            Disposisi
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 3. Disposisi Cards
+            document.getElementById('disposisi-cards-grid').innerHTML = masuk.map(item => `
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-mono text-[11px] font-bold text-slate-500">${item.nomor}</span>
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${item.status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${item.status}</span>
+                        </div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">${item.perihal}</h3>
+                        <p class="text-xs text-slate-500 mt-1">Pengirim: <strong>${item.pengirim}</strong></p>
+                        <div class="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 text-xs">
+                            <p class="text-[10px] font-bold uppercase text-slate-400">Tujuan Disposisi Saat Ini:</p>
+                            <p class="font-bold text-jsit-700 dark:text-jsit-400">${item.disposisiTo}</p>
+                            <p class="text-slate-600 dark:text-slate-300 mt-1 italic">"${item.disposisiNote}"</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button onclick="openDisposisiModal('${item.id}')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5">
+                            <i data-lucide="forward" class="w-3.5 h-3.5"></i> Teruskan / Tindak Lanjuti
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // 4. Table Surat Keluar
+            document.getElementById('table-surat-keluar').innerHTML = keluar.map(item => `
+                <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                    <td class="py-3.5 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200">${item.nomor}</td>
+                    <td class="py-3.5 px-4 font-medium max-w-[200px] truncate">${item.tujuan}</td>
+                    <td class="py-3.5 px-4 max-w-xs">${item.perihal}</td>
+                    <td class="py-3.5 px-4 text-slate-500">${item.tanggal}</td>
+                    <td class="py-3.5 px-4">
+                        ${item.tteSigned 
+                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><i data-lucide="check-circle" class="w-3 h-3"></i> Sah TTE</span>`
+                            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700"><i data-lucide="clock" class="w-3 h-3"></i> Menunggu TTE</span>`
+                        }
+                    </td>
+                    <td class="py-3.5 px-4 text-right space-x-1">
+                        ${item.tteSigned 
+                            ? `<button onclick="showQRModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-[11px]">Lihat QR</button>`
+                            : `<button onclick="signDocumentTTE('${item.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">Tandatangani TTE</button>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+
+            // 5. TTE Cards
+            document.getElementById('tte-list-container').innerHTML = keluar.map(item => `
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border ${item.tteSigned ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-amber-200 dark:border-amber-900/60'} flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono text-[11px] font-bold text-slate-500">${item.nomor}</span>
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${item.tteSigned ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${item.tteSigned ? 'TERVERIFIKASI' : 'BUTUH OTORISASI'}
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">${item.perihal}</h3>
+                        <p class="text-xs text-slate-500 mt-1">Tujuan: ${item.tujuan}</p>
+                        <div class="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-[11px] font-mono">
+                            Hash: <strong class="text-jsit-600 dark:text-jsit-400">${item.tteHash}</strong>
+                        </div>
+                    </div>
+                    <div>
+                        ${item.tteSigned 
+                            ? `<button onclick="showQRModal('${item.id}')" class="w-full py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold text-xs flex items-center justify-center gap-2"><i data-lucide="qr-code" class="w-4 h-4"></i> Tampilkan Sertifikat QR</button>`
+                            : `<button onclick="signDocumentTTE('${item.id}')" class="w-full py-2.5 rounded-xl bg-jsit-600 hover:bg-jsit-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm"><i data-lucide="pen-tool" class="w-4 h-4"></i> Bubuhkan Tanda Tangan Elektronik</button>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+
+            // 6. Arsip Grid
+            const filteredArchives = window.appState.arsipFilter === 'Semua' 
+                ? window.appState.archives 
+                : window.appState.archives.filter(a => a.kategori === window.appState.arsipFilter);
+
+            document.getElementById('arsip-grid').innerHTML = filteredArchives.map(a => `
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4 hover:border-jsit-500/50 transition-all">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-jsit-50 dark:bg-jsit-950 text-jsit-700 dark:text-jsit-300 text-[10px] font-bold">${a.kategori}</span>
+                            <span class="text-[11px] text-slate-400">${a.tanggal}</span>
+                        </div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${a.judul}</h3>
+                        <p class="font-mono text-[11px] text-slate-500 mt-2">No: ${a.nomor}</p>
+                    </div>
+                    <a href="${a.link}" target="_blank" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); showToast('Pratinjau arsip digital siap diunduh.');}" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-jsit-600 hover:text-white text-xs font-bold text-center transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Dokumen Arsip
+                    </a>
+                </div>
+            `).join('');
+
+            // 7. Monitoring Timeline
+            document.getElementById('monitoring-timeline-list').innerHTML = letters.map(item => `
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${item.type === 'masuk' ? 'bg-cyan-100 text-cyan-700' : 'bg-indigo-100 text-indigo-700'}">Surat ${item.type}</span>
+                                <span class="font-mono text-xs font-bold text-slate-500">${item.nomor}</span>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white mt-1">${item.perihal}</h3>
+                        </div>
+                        <span class="self-start sm:self-center text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">${item.status}</span>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-4">
+                        ${(item.timeline || []).map((t, idx) => `
+                            <div class="flex items-center gap-2.5 text-xs">
+                                <div class="w-6 h-6 rounded-full bg-jsit-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">${idx + 1}</div>
+                                <div>
+                                    <p class="font-bold text-slate-800 dark:text-slate-200">${t.step}</p>
+                                    <p class="text-[11px] text-slate-400">${t.time} • oleh ${t.by}</p>
+                                </div>
+                            </div>
+                        `).join('<div class="hidden sm:flex items-center text-slate-300">→</div>')}
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function handleGlobalSearch(val) {
+            renderAll(val);
+        }
+
+        // --- SURAT MASUK & DISPOSISI ACTIONS ---
+        function submitSuratMasuk(e) {
+            e.preventDefault();
+            const newItem = {
+                id: 'SM-' + Date.now().toString().slice(-4),
+                type: 'masuk',
+                nomor: document.getElementById('in-nomor').value,
+                pengirim: document.getElementById('in-pengirim').value,
+                tujuan: 'PW JSIT Lampung',
+                perihal: document.getElementById('in-perihal').value,
+                sifat: document.getElementById('in-sifat').value,
+                tanggal: '16 Des 2026',
+                status: 'Dalam Disposisi',
+                disposisiTo: document.getElementById('in-disposisi-tujuan').value,
+                disposisiNote: 'Mohon segera dipelajari dan ditindaklanjuti sesuai bidang.',
+                timeline: [
+                    { step: 'Diterima Sekretariat', time: '16 Des 2026, Baru saja', by: window.appState.userRole }
+                ]
+            };
+            window.appState.letters.unshift(newItem);
+            if (window.persistLetter) window.persistLetter(newItem);
+            closeModal('modal-surat-masuk');
+            e.target.reset();
+            renderAll();
+            showToast('Surat masuk berhasil diregistrasi dan diteruskan ke disposisi.');
+        }
+
+        function openDisposisiModal(id) {
+            const letter = window.appState.letters.find(l => l.id === id);
+            if (!letter) return;
+            document.getElementById('disp-letter-id').value = id;
+            document.getElementById('disp-letter-title').textContent = `${letter.nomor} — ${letter.perihal}`;
+            openModal('modal-tindak-disposisi');
+        }
+
+        function submitDisposisiAction(e) {
+            e.preventDefault();
+            const id = document.getElementById('disp-letter-id').value;
+            const target = document.getElementById('disp-target').value;
+            const note = document.getElementById('disp-note').value;
+            const letter = window.appState.letters.find(l => l.id === id);
+            if (letter) {
+                letter.disposisiTo = target;
+                letter.disposisiNote = note;
+                letter.status = target.includes('Selesai') ? 'Selesai' : 'Dalam Disposisi';
+                letter.timeline.push({
+                    step: `Disposisi ke ${target}`,
+                    time: '16 Des 2026, Baru saja',
+                    by: window.appState.userRole
+                });
+                if (window.persistLetter) window.persistLetter(letter);
+                renderAll();
+                showToast(`Disposisi berhasil dikirim ke ${target}.`);
+            }
+            closeModal('modal-tindak-disposisi');
+            e.target.reset();
+        }
+
+        // --- AUTOMATIC TEMPLATE GENERATOR ---
+        const templatesData = {
+            undangan: {
+                nomor: '026/PW-JSIT-LPG/XII/2026',
+                perihal: 'Undangan Rapat Koordinasi Wilayah (Rakorwil) JSIT Lampung',
+                tujuan: 'Ketua & Sekretaris JSIT Daerah Kabupaten/Kota se-Provinsi Lampung',
+                isi: 'Sehubungan dengan persiapan agenda strategis semester genap Tahun Pelajaran 2026/2027, Pengurus Wilayah JSIT Indonesia Provinsi Lampung mengundang Bapak/Ibu untuk hadir pada kegiatan Rapat Koordinasi Wilayah yang Insya Allah akan dilaksanakan pada:'
+            },
+            tugas: {
+                nomor: '027/ST/PW-JSIT-LPG/XII/2026',
+                perihal: 'Surat Tugas Pembinaan & Pendampingan Akreditasi Sekolah',
+                tujuan: 'Tim Bidang Pembinaan Sekolah PW JSIT Lampung',
+                isi: 'Pengurus Wilayah JSIT Indonesia Provinsi Lampung menugaskan kepada Tim Pembina Wilayah untuk melaksanakan visitasi, supervisi mutu, dan pendampingan persiapan akreditasi di unit Sekolah Islam Terpadu yang terjadwal pada:'
+            },
+            rekomendasi: {
+                nomor: '028/REK/PW-JSIT-LPG/XII/2026',
+                perihal: 'Surat Rekomendasi Keanggotaan Resmi JSIT Indonesia',
+                tujuan: 'Kepala Dinas Pendidikan dan Kebudayaan Provinsi Lampung',
+                isi: 'Berdasarkan hasil verifikasi administrasi dan visitasi standar mutu kekhasan Sekolah Islam Terpadu, dengan ini Pengurus Wilayah JSIT Indonesia Provinsi Lampung memberikan rekomendasi resmi kepada satuan pendidikan terkait yang akan diverifikasi pada:'
+            },
+            edaran: {
+                nomor: '029/SE/PW-JSIT-LPG/XII/2026',
+                perihal: 'Edaran Pelaksanaan Mukhayyam Al-Qur’an & Pramuka SIT Wilayah Lampung',
+                tujuan: 'Seluruh Kepala Unit TKIT, SDIT, SMPIT, SMAIT se-Provinsi Lampung',
+                isi: 'Dalam rangka menguatkan karakter kepemimpinan dan kecintaan peserta didik terhadap Al-Qur’an, dengan ini kami mengimbau seluruh satuan pendidikan anggota JSIT Lampung untuk berpartisipasi aktif dalam kegiatan yang dilaksanakan pada:'
+            }
+        };
+
+        function applyLetterTemplate() {
+            const key = document.getElementById('tpl-type').value;
+            const data = templatesData[key];
+            document.getElementById('tpl-nomor').value = data.nomor;
+            document.getElementById('tpl-perihal').value = data.perihal;
+            document.getElementById('tpl-tujuan').value = data.tujuan;
+            document.getElementById('tpl-isi').value = data.isi;
+            updateLiveLetter();
+        }
+
+        function updateLiveLetter() {
+            document.getElementById('prev-nomor').textContent = document.getElementById('tpl-nomor').value;
+            document.getElementById('prev-lampiran').textContent = document.getElementById('tpl-lampiran').value;
+            document.getElementById('prev-perihal').textContent = document.getElementById('tpl-perihal').value;
+            document.getElementById('prev-tujuan').textContent = document.getElementById('tpl-tujuan').value;
+            document.getElementById('prev-isi-body').textContent = document.getElementById('tpl-isi').value;
+            document.getElementById('prev-hari').textContent = document.getElementById('tpl-waktu-hari').value;
+            document.getElementById('prev-jam').textContent = document.getElementById('tpl-waktu-jam').value;
+            document.getElementById('prev-tempat').textContent = document.getElementById('tpl-tempat').value;
+        }
+
+        function saveGeneratedLetter() {
+            const newOut = {
+                id: 'SK-' + Date.now().toString().slice(-4),
+                type: 'keluar',
+                nomor: document.getElementById('tpl-nomor').value,
+                pengirim: 'PW JSIT Lampung',
+                tujuan: document.getElementById('tpl-tujuan').value,
+                perihal: document.getElementById('tpl-perihal').value,
+                sifat: 'Segera',
+                tanggal: '16 Des 2026',
+                status: 'Menunggu TTE',
+                tteSigned: false,
+                tteHash: 'TTE-JSIT-2026-' + Math.floor(100 + Math.random() * 900),
+                tteSigner: '-',
+                timeline: [
+                    { step: 'Surat Otomatis Dibuat', time: '16 Des 2026, Baru saja', by: window.appState.userRole }
+                ]
+            };
+            window.appState.letters.unshift(newOut);
+            if (window.persistLetter) window.persistLetter(newOut);
+            renderAll();
+            switchTab('tte');
+            showToast('Surat berhasil disimpan! Siap ditandatangani secara elektronik (TTE).');
+        }
+
+        // --- TTE & QR VERIFICATION ---
+        function signDocumentTTE(id) {
+            const letter = window.appState.letters.find(l => l.id === id);
+            if (!letter) return;
+            letter.tteSigned = true;
+            letter.status = 'Sah TTE';
+            letter.tteSigner = `${window.appState.userName} (${window.appState.userRole})`;
+            letter.timeline.push({
+                step: 'Ditandatangani Elektronik (TTE)',
+                time: '16 Des 2026, Baru saja',
+                by: window.appState.userRole
+            });
+            if (window.persistLetter) window.persistLetter(letter);
+            renderAll();
+            showToast('Dokumen resmi ditandatangani secara elektronik dengan sertifikat QR!');
+            showQRModal(id);
+        }
+
+        function showQRModal(id) {
+            const letter = window.appState.letters.find(l => l.id === id);
+            if (!letter) return;
+            const qrContainer = document.getElementById('qrcode-canvas');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: `https://jsitlampung.or.id/verify/${letter.tteHash}`,
+                width: 150,
+                height: 150,
+                colorDark: '#1e3a8a',
+                colorLight: '#ffffff'
+            });
+            document.getElementById('qr-detail-nomor').textContent = letter.nomor;
+            document.getElementById('qr-detail-hash').textContent = letter.tteHash;
+            document.getElementById('qr-detail-signer').textContent = 'Penandatangan: ' + letter.tteSigner;
+            window.appState.currentHashToCopy = letter.tteHash;
+            openModal('modal-qr-detail');
+        }
+
+        function copyTTEHash() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.appState.currentHashToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Kode validasi TTE berhasil disalin ke clipboard!');
+        }
+
+        function runTTEVerification() {
+            const code = document.getElementById('verify-code-input').value.trim().toUpperCase();
+            const box = document.getElementById('verify-result-box');
+            const found = window.appState.letters.find(l => l.tteHash === code && l.tteSigned);
+            box.classList.remove('hidden');
+            if (found) {
+                box.className = 'p-4 rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 space-y-1';
+                box.innerHTML = `
+                    <p class="font-bold flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400"><i data-lucide="badge-check" class="w-4 h-4"></i> DOKUMEN ASLI & SAH</p>
+                    <p><strong>Nomor:</strong> ${found.nomor}</p>
+                    <p><strong>Perihal:</strong> ${found.perihal}</p>
+                    <p><strong>Penandatangan:</strong> ${found.tteSigner}</p>
+                `;
+            } else {
+                box.className = 'p-4 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200';
+                box.innerHTML = `<p class="font-bold">Kode tidak ditemukan atau dokumen belum ditandatangani secara elektronik.</p>`;
+            }
+            lucide.createIcons();
+        }
+
+        // --- ARSIP & BACKUP ---
+        function filterArsip(cat) {
+            window.appState.arsipFilter = cat;
+            document.querySelectorAll('.arsip-filter').forEach(btn => {
+                if (btn.textContent.includes(cat) || (cat === 'Semua' && btn.textContent.includes('Semua'))) {
+                    btn.className = 'arsip-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-jsit-600 text-white';
+                } else {
+                    btn.className = 'arsip-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300';
+                }
+            });
+            renderAll();
+        }
+
+        function submitArsip(e) {
+            e.preventDefault();
+            const newArsip = {
+                id: 'ARS-' + Date.now().toString().slice(-4),
+                judul: document.getElementById('arsip-judul').value,
+                kategori: document.getElementById('arsip-kategori').value,
+                nomor: document.getElementById('arsip-nomor').value,
+                tanggal: '16 Des 2026',
+                link: document.getElementById('arsip-link').value || '#'
+            };
+            window.appState.archives.unshift(newArsip);
+            if (window.persistArchive) window.persistArchive(newArsip);
+            closeModal('modal-upload-arsip');
+            e.target.reset();
+            renderAll();
+            showToast('Dokumen berhasil ditambahkan ke Arsip Organisasi.');
+        }
+
+        function exportBackupJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                organization: 'JSIT Wilayah Lampung',
+                letters: window.appState.letters,
+                archives: window.appState.archives
+            }, null, 2));
+            const dl = document.createElement('a');
+            dl.setAttribute('href', dataStr);
+            dl.setAttribute('download', 'backup-eoffice-jsit-lampung.json');
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+            showToast('File backup JSON berhasil diunduh.');
+        }
+
+        // --- INITIALIZE ON LOAD ---
+        window.addEventListener('DOMContentLoaded', () => {
+            applyLetterTemplate();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
